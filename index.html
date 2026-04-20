@@ -1,0 +1,2938 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Fluent Inference</title>
+  <style>
+/* Fluent Inference — calm minimal design system */
+
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Warm neutrals */
+  --paper: oklch(0.985 0.006 80);
+  --paper-2: oklch(0.965 0.008 80);
+  --paper-3: oklch(0.935 0.010 80);
+  --line: oklch(0.895 0.012 80);
+  --line-2: oklch(0.85 0.012 80);
+  --ink: oklch(0.22 0.010 80);
+  --ink-2: oklch(0.38 0.010 80);
+  --ink-3: oklch(0.55 0.010 80);
+  --ink-4: oklch(0.70 0.010 80);
+
+  /* Accents — share chroma ~0.08 */
+  --sage: oklch(0.62 0.08 155);
+  --sage-soft: oklch(0.92 0.04 155);
+  --amber: oklch(0.75 0.09 70);
+  --amber-soft: oklch(0.94 0.05 70);
+  --clay: oklch(0.62 0.09 40);
+  --clay-soft: oklch(0.93 0.05 40);
+
+  --accent: var(--sage);
+  --accent-soft: var(--sage-soft);
+
+  /* Type */
+  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Inter Tight', -apple-system, 'Helvetica Neue', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Shape */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+
+  --shadow-xs: 0 1px 0 oklch(0.22 0.010 80 / 0.04);
+  --shadow-sm: 0 1px 2px oklch(0.22 0.010 80 / 0.05), 0 1px 0 oklch(0.22 0.010 80 / 0.03);
+  --shadow-md: 0 8px 24px -8px oklch(0.22 0.010 80 / 0.12), 0 2px 4px oklch(0.22 0.010 80 / 0.04);
+  --shadow-lg: 0 24px 48px -12px oklch(0.22 0.010 80 / 0.18), 0 4px 8px oklch(0.22 0.010 80 / 0.04);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'ss01', 'cv11';
+}
+
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+input, textarea { font: inherit; color: inherit; }
+
+.serif { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+.mono { font-family: var(--mono); }
+
+/* ---------- Layout shell ---------- */
+
+.app {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+.sidebar {
+  border-right: 1px solid var(--line);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  background: var(--paper-2);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 4px 4px;
+}
+.brand-mark {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 30%, var(--amber) 0%, var(--amber) 35%, transparent 36%),
+    var(--accent);
+  position: relative;
+  align-self: center;
+}
+.brand-name {
+  font-family: var(--serif);
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+.brand-name em { font-style: italic; color: var(--ink-2); font-weight: 400; }
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.nav-section {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-4);
+  padding: 12px 8px 6px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+  text-align: left;
+  width: 100%;
+}
+.nav-item:hover { background: var(--paper-3); color: var(--ink); }
+.nav-item.active { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-xs); border: 1px solid var(--line); }
+.nav-item .icon { width: 14px; height: 14px; display: inline-flex; color: var(--ink-3); }
+.nav-item.active .icon { color: var(--accent); }
+.nav-item .count {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-4);
+}
+
+.streak-card {
+  margin-top: auto;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--paper);
+}
+.streak-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+.streak-value {
+  font-family: var(--serif);
+  font-size: 32px;
+  line-height: 1;
+  margin-top: 6px;
+  margin-bottom: 10px;
+}
+.streak-value em { font-style: italic; color: var(--ink-3); font-size: 16px; }
+.streak-dots { display: flex; gap: 3px; }
+.streak-dots span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.streak-dots span.on { background: var(--accent); }
+
+/* ---------- Main pane ---------- */
+
+.main {
+  padding: 32px 48px 80px;
+  max-width: 1100px;
+  width: 100%;
+}
+
+.page-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 32px;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.page-title { overflow-wrap: break-word; }
+.page-eyebrow {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-4);
+  margin-bottom: 10px;
+}
+.page-title {
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+.page-title em { font-style: italic; color: var(--ink-2); }
+.page-sub {
+  color: var(--ink-3);
+  max-width: 520px;
+  margin-top: 10px;
+  font-size: 14.5px;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all 120ms ease;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--paper-2); border-color: var(--line-2); }
+.btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.btn-primary:hover { background: oklch(0.28 0.010 80); border-color: oklch(0.28 0.010 80); }
+.btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+.btn-accent:hover { filter: brightness(0.96); }
+.btn-ghost { border-color: transparent; background: transparent; color: var(--ink-2); }
+.btn-ghost:hover { background: var(--paper-3); color: var(--ink); }
+.btn-lg { padding: 12px 20px; font-size: 14px; border-radius: var(--r-md); }
+
+/* ---------- Tags / chips ---------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+}
+.tag-level { color: var(--accent); border-color: var(--accent-soft); background: var(--accent-soft); }
+.tag-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+
+/* ---------- Scrollbar polish ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; border: 2px solid var(--paper); }
+::-webkit-scrollbar-thumb:hover { background: var(--line-2); }
+
+/* ---------- Tweaks panel ---------- */
+.tweaks-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 260px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 14px;
+  z-index: 100;
+  font-size: 13px;
+  display: none;
+}
+.tweaks-panel.on { display: block; }
+.tweaks-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.tweak-row { margin-bottom: 12px; }
+.tweak-row:last-child { margin-bottom: 0; }
+.tweak-label {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+.tweak-label em { font-family: var(--mono); font-style: normal; font-size: 11px; color: var(--ink-4); }
+.tweak-segment {
+  display: flex;
+  gap: 2px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 2px;
+}
+.tweak-segment button {
+  flex: 1;
+  padding: 5px 6px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  transition: all 120ms ease;
+}
+.tweak-segment button.on { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-xs); }
+.tweak-segment button:hover:not(.on) { color: var(--ink); }
+
+/* ---------- Scrollbar polish ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; border: 2px solid var(--paper); }
+::-webkit-scrollbar-thumb:hover { background: var(--line-2); }
+
+/* ---------- Sidebar collapse ---------- */
+.sidebar-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.sidebar.collapsed { width: 64px; min-width: 64px; padding: 20px 12px; align-items: center; }
+.sidebar.collapsed .brand { justify-content: center; }
+.sidebar.collapsed .nav   { align-items: center; }
+.sidebar.collapsed .nav-item { justify-content: center; padding: 10px; gap: 0; }
+.sidebar.collapsed .nav-section { display: none; }
+.sidebar { transition: width 220ms ease, min-width 220ms ease, padding 220ms ease; overflow: hidden; }
+.sidebar-toggle {
+  display: flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: var(--r-sm);
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink-3); cursor: pointer; flex-shrink: 0;
+  transition: all 120ms ease;
+}
+.sidebar-toggle:hover { background: var(--paper-3); color: var(--ink); }
+.sidebar-mini-streak { margin-top: auto; text-align: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.app.sidebar-collapsed { grid-template-columns: 64px 1fr; }
+.tweak-swatches { display: grid; grid-template-columns: repeat(9,1fr); gap: 6px; }
+.tweak-swatch { aspect-ratio:1; border-radius:50%; border:1.5px solid var(--line); cursor:pointer; padding:0; transition:all 120ms ease; }
+.tweak-swatch:hover { transform:scale(1.08); }
+.tweak-swatch.on { border-color:var(--ink); box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ink); }
+
+/* ---------- Video Player ---------- */
+.video-player {
+  position: relative; aspect-ratio: 16/10;
+  border-radius: var(--r-lg); overflow: hidden;
+  box-shadow: var(--shadow-md); background: oklch(0.15 0.01 80);
+}
+.video-player:fullscreen, .video-player:-webkit-full-screen {
+  border-radius: 0; width: 100vw !important; height: 100vh !important; aspect-ratio: unset;
+}
+.vp-video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity 500ms ease; cursor: pointer; z-index: 0;
+}
+.vp-video.loaded { opacity: 1; }
+.vp-loading-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background: repeating-linear-gradient(45deg,oklch(0.20 0.01 80) 0 12px,oklch(0.25 0.01 80) 12px 24px);
+  opacity: 0.5;
+}
+.vp-vignette { position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,0.55) 100%);pointer-events:none; }
+.vp-caption { position:absolute;bottom:72px;left:0;right:0;z-index:3;text-align:center;padding:0 40px;pointer-events:none; }
+.vp-caption-fr {
+  display:inline-block;font-size:clamp(14px,1.9vw,20px);line-height:1.35;color:#fff;
+  text-shadow:0 2px 8px rgba(0,0,0,0.85),0 0 24px rgba(0,0,0,0.5);
+  background:rgba(0,0,0,0.52);backdrop-filter:blur(6px);
+  padding:7px 18px;border-radius:6px;letter-spacing:-0.01em;
+}
+.vp-caption-en { font-size:12px;color:rgba(255,255,255,0.72);margin-top:6px;font-style:italic;text-shadow:0 1px 4px rgba(0,0,0,0.8); }
+.vp-bigplay {
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,0.92);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;padding-left:4px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.35);z-index:4;
+  transition:transform 150ms ease,background 120ms ease;
+}
+.vp-bigplay:hover { transform:translate(-50%,-50%) scale(1.06);background:#fff; }
+.vp-top {
+  position:absolute;top:0;left:0;right:0;z-index:4;
+  padding:14px 18px;display:flex;justify-content:space-between;align-items:center;
+  color:rgba(255,255,255,0.9);font-size:10.5px;letter-spacing:0.08em;
+  background:linear-gradient(to bottom,rgba(0,0,0,0.4),transparent);
+  transition:opacity 200ms ease;
+}
+.vp-top.vp-hidden,.vp-controls.vp-hidden { opacity:0;pointer-events:none; }
+.vp-caselabel { display:flex;align-items:center;gap:6px; }
+.vp-stage-tag { background:rgba(0,0,0,0.3);padding:3px 8px;border-radius:4px; }
+.vp-meta-strip { display:none; }
+.vp-controls {
+  position:absolute;bottom:0;left:0;right:0;z-index:4;
+  padding:10px 14px 12px;
+  background:linear-gradient(to top,rgba(0,0,0,0.65) 0%,rgba(0,0,0,0.2) 70%,transparent);
+  transition:opacity 200ms ease;
+}
+.vp-scrubber { height:24px;display:flex;align-items:center;cursor:pointer;padding:0 0 6px; }
+.vp-scrub-track { position:relative;flex:1;height:4px;background:rgba(255,255,255,0.25);border-radius:2px; }
+.vp-scrub-fill { position:absolute;left:0;top:0;height:100%;background:var(--accent);border-radius:2px;pointer-events:none;transition:width 80ms linear; }
+.vp-scrub-thumb { position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.5);pointer-events:none;transition:left 80ms linear; }
+.vp-controls-row { display:flex;align-items:center;gap:10px;margin-top:2px; }
+.vp-btn { display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:4px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.9);cursor:pointer;transition:background 120ms ease;flex-shrink:0; }
+.vp-btn:hover { background:rgba(255,255,255,0.2); }
+.vp-time { font-size:11px;color:rgba(255,255,255,0.85);letter-spacing:0.04em; }
+.vp-flex-gap { flex:1; }
+.vp-speed-group { display:flex;gap:2px; }
+.vp-speed { font-size:10.5px;padding:4px 7px;border-radius:3px;color:rgba(255,255,255,0.65);background:rgba(255,255,255,0.08);border:1px solid transparent;cursor:pointer;transition:all 100ms ease; }
+.vp-speed:hover { color:rgba(255,255,255,0.9); }
+.vp-speed.on { color:#fff;background:rgba(255,255,255,0.18);border-color:rgba(255,255,255,0.25); }
+
+/* Session video meta strip (below player) */
+.session-video-meta {
+  display:flex;gap:18px;align-items:center;flex-wrap:wrap;
+  margin-top:12px;padding:10px 14px;
+  background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-md);
+  font-size:12px;color:var(--ink-2);
+}
+.session-video-meta .meta-chip { display:flex;align-items:center;gap:6px; }
+.session-video-meta .mono { font-size:9.5px;letter-spacing:0.1em;color:var(--ink-4);text-transform:uppercase; }
+.session-video-meta em { font-style:italic;color:var(--accent); }
+.session-video-meta-sep { width:1px;height:14px;background:var(--line); }
+
+/* Reveal match meter */
+.reveal-match-block {
+  padding:14px 16px;background:var(--paper-2);
+  border:1px solid var(--line);border-radius:var(--r-md);margin-bottom:4px;
+}
+.reveal-match-header { display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px; }
+.reveal-match-label { font-size:13px;font-weight:500; }
+.reveal-match-pct { font-size:28px;letter-spacing:-0.02em; }
+.reveal-match-bar { height:6px;background:var(--line);border-radius:3px;overflow:hidden; }
+.reveal-match-fill { height:100%;border-radius:3px;transition:width 600ms cubic-bezier(0.34,1.56,0.64,1); }
+
+/* ---------- Today screen ---------- */
+.today-main { max-width: 900px; }
+.today-hero { display:grid;grid-template-columns:1fr auto;gap:32px;align-items:start;padding:32px 0 28px;border-bottom:1px solid var(--line);margin-bottom:32px; }
+.today-greeting { font-size:clamp(28px,3.5vw,48px);line-height:1.05;letter-spacing:-0.02em;margin-top:8px; }
+.today-greeting em { color:var(--ink-2); }
+.today-sub { color:var(--ink-3);margin-top:10px;font-size:14.5px;max-width:46ch; }
+.today-streak-block { text-align:center;padding:18px 22px;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-md);min-width:120px; }
+.today-streak-flame { font-size:22px;line-height:1;margin-bottom:4px; }
+.today-streak-num { font-family:var(--serif);font-size:42px;line-height:1;letter-spacing:-0.02em; }
+.today-streak-label { font-family:var(--mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-4);margin-top:4px; }
+.today-streak-dots { display:flex;gap:3px;margin-top:10px;justify-content:center; }
+.tdot { width:8px;height:8px;border-radius:50%;background:var(--line); }
+.tdot.on { background:var(--accent); }
+.today-level-section { margin-bottom:36px; }
+.today-level-bar-wrap { display:flex;align-items:center;gap:12px;margin-bottom:8px; }
+.today-level-bar { flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden; }
+.today-level-fill { height:100%;background:var(--accent);border-radius:4px;transition:width 600ms ease; }
+.today-level-pct { font-size:12px;color:var(--ink-3); }
+.today-level-meta { font-size:11px;color:var(--ink-4);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:18px; }
+.today-level-ladder { display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px; }
+.today-next-card { display:grid;grid-template-columns:200px 1fr;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;background:var(--paper);text-align:left;width:100%;transition:border-color 160ms ease,box-shadow 160ms ease; }
+.today-next-card:hover { border-color:var(--line-2);box-shadow:var(--shadow-md); }
+.today-next-thumb { position:relative;aspect-ratio:4/3;overflow:hidden; }
+.today-next-thumb-img { position:absolute;inset:0;width:100%;height:100%;object-fit:cover; }
+.today-next-thumb-overlay { position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.5) 0%,transparent 55%);display:flex;flex-direction:column;justify-content:space-between;padding:12px; }
+.mono.today-thumb-case { font-size:9.5px;letter-spacing:0.12em;color:rgba(255,255,255,0.85); }
+.today-thumb-play { align-self:center;margin-top:auto;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.92);color:var(--ink);display:flex;align-items:center;justify-content:center;padding-left:3px; }
+.today-next-body { padding:20px 24px;display:flex;flex-direction:column;gap:10px; }
+.today-next-tags { display:flex;gap:6px;flex-wrap:wrap; }
+.today-next-title { font-family:var(--serif);font-size:24px;letter-spacing:-0.01em;line-height:1.2; }
+.today-next-phrase { font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono); }
+.today-next-cta { margin-top:auto;display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-weight:500;font-size:13.5px; }
+.today-activity { margin-top:36px; }
+.today-bars { display:flex;align-items:flex-end;gap:4px;height:80px;margin-bottom:8px; }
+.today-bar-wrap { flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%; }
+.today-bar { width:100%;background:var(--accent);border-radius:3px 3px 0 0;min-height:3px; }
+.today-bar-min { font-family:var(--mono);font-size:8.5px;color:var(--ink-4); }
+.today-activity-label { font-family:var(--mono);font-size:10px;color:var(--ink-4);letter-spacing:0.08em;text-transform:uppercase; }
+.today-stats { display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:32px;padding-top:28px;border-top:1px solid var(--line); }
+.today-stat-card { padding:18px;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-md); }
+.today-stat-val { font-family:var(--serif);font-size:36px;line-height:1;letter-spacing:-0.02em; }
+.today-stat-label { font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-4);margin-top:8px; }
+.today-stat-link { display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--accent);margin-top:8px;font-weight:500; }
+
+/* ---------- Library grid ---------- */
+.lib-filter-bar { display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;padding:14px 16px;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-md); }
+.lib-filter-group { display:flex;gap:6px;align-items:center;flex-wrap:wrap; }
+.lib-filter-label { font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-4);margin-right:4px; }
+.lib-filter-sep { width:1px;height:20px;background:var(--line);margin:0 6px;align-self:center; }
+.lib-count { font-size:10.5px;color:var(--ink-4);letter-spacing:0.08em;margin-bottom:12px; }
+.lib-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px; }
+.lib-card { display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;text-align:left;cursor:pointer;transition:border-color 160ms ease,box-shadow 160ms ease,transform 160ms ease; }
+.lib-card:hover { border-color:var(--line-2);box-shadow:var(--shadow-md);transform:translateY(-2px); }
+.lib-thumb { aspect-ratio:16/10;position:relative;overflow:hidden; }
+.lib-thumb-img { position:absolute;inset:0;width:100%;height:100%;object-fit:cover; }
+.lib-thumb-overlay { position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.6) 0%,transparent 50%);display:flex;align-items:flex-end;justify-content:space-between;padding:10px 12px; }
+.lib-case { font-size:9.5px;letter-spacing:0.12em;color:rgba(255,255,255,0.85); }
+.lib-duration { font-size:9.5px;letter-spacing:0.06em;color:rgba(255,255,255,0.75);background:rgba(0,0,0,0.3);padding:2px 6px;border-radius:3px; }
+.lib-play-btn { position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.9);color:var(--ink);display:flex;align-items:center;justify-content:center;padding-left:2px;transition:transform 160ms ease; }
+.lib-card:hover .lib-play-btn { transform:translate(-50%,-50%) scale(1.1); }
+.lib-body { padding:14px 16px;display:flex;flex-direction:column;gap:6px; }
+.lib-tags { display:flex;gap:5px;flex-wrap:wrap; }
+.lib-title { font-family:var(--serif);font-size:18px;line-height:1.2; }
+.lib-phrase { font-size:10.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono); }
+.lib-sub { font-size:12px;color:var(--ink-3);display:flex;gap:6px; }
+
+/* Vocab level column */
+.vocab-row { grid-template-columns: 1.2fr 0.5fr 1fr 1.2fr 0.8fr 0.4fr 1fr !important; }
+
+/* ---------- Level ladder (shared) ---------- */
+.level-rail { margin-top:8px;padding:22px 24px 24px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-xs); }
+.level-rail-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:18px; }
+.level-rail-sub { font-size:10.5px;letter-spacing:0.1em;color:var(--ink-3);text-transform:uppercase; }
+.level-ladder { display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px; }
+.level-step { display:flex;flex-direction:column;gap:8px;padding:12px 12px 10px;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-sm);text-align:left;cursor:pointer;transition:all 140ms ease;font-family:inherit;color:var(--ink-2);position:relative;min-width:0; }
+.level-step:hover { background:var(--paper);border-color:var(--line-2);color:var(--ink); }
+.level-step-label { font-family:var(--serif);font-size:22px;letter-spacing:-0.01em;color:var(--ink-3); }
+.level-step.active .level-step-label,.level-step.done .level-step-label { color:var(--ink); }
+.level-step.is-current { background:var(--paper);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft); }
+.level-step.is-current .level-step-label { color:var(--accent); }
+.level-step.is-filtered { background:var(--accent-soft);border-color:var(--accent); }
+.level-step-track { height:4px;background:var(--line);border-radius:2px;overflow:hidden; }
+.level-step-fill { height:100%;background:var(--accent);border-radius:2px;transition:width 400ms ease; }
+.level-step.pending .level-step-fill { background:var(--line-2); }
+.level-step-meta { font-family:var(--mono);font-size:10px;letter-spacing:0.08em;color:var(--ink-4);text-transform:uppercase; }
+
+/* Library empty state */
+.library-empty { grid-column:1/-1;padding:48px 32px;border:1px dashed var(--line-2);border-radius:var(--r-md);text-align:center;background:var(--paper-2); }
+
+/* ---------- Responsive ---------- */
+@media (max-width:1100px) {
+  .session-layout { grid-template-columns:1fr; }
+  .today-level-ladder { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .today-stats { grid-template-columns:repeat(2,1fr); }
+  .today-next-card { grid-template-columns:1fr; }
+}
+@media (max-width:760px) {
+  .today-level-ladder { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .today-hero { grid-template-columns:1fr; }
+  .today-stats { grid-template-columns:1fr 1fr; }
+}
+
+/* screens.css — screen-specific styles on top of styles.css */
+
+/* ---------- Home ---------- */
+.header-stats {
+  display: flex;
+  gap: 28px;
+  padding-bottom: 4px;
+  flex-shrink: 0;
+}
+.stat { text-align: right; }
+.stat-value {
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.stat-value .pct { font-size: 22px; color: var(--ink-3); margin-left: 2px;}
+.stat-label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  margin-top: 4px;
+}
+
+.section-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  margin-bottom: 14px;
+}
+.section-eyebrow .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+.filter-row { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+.filter-sep { width: 1px; height: 14px; background: var(--line); margin: 0 4px; }
+.filter-chip {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--ink-3);
+  transition: all 120ms ease;
+}
+.filter-chip:hover { color: var(--ink); }
+.filter-chip.on { background: var(--paper); border-color: var(--line); color: var(--ink); box-shadow: var(--shadow-xs); }
+
+/* Hero card */
+.hero-row { margin-top: 8px; }
+.hero-card {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 0;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--paper);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  text-align: left;
+}
+.hero-card:hover { border-color: var(--line-2); box-shadow: var(--shadow-md); }
+.hero-visual {
+  aspect-ratio: 4/3;
+  position: relative;
+  overflow: hidden;
+}
+.hero-visual-pattern {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(255,255,255,0.3), transparent 55%),
+    repeating-linear-gradient(45deg, rgba(0,0,0,0.05) 0 2px, transparent 2px 24px);
+  mix-blend-mode: overlay;
+}
+.hero-visual-caselabel {
+  position: absolute; top: 18px; left: 20px;
+  font-size: 10.5px; letter-spacing: 0.12em;
+  color: rgba(255,255,255,0.85);
+  background: rgba(0,0,0,0.25);
+  backdrop-filter: blur(4px);
+  padding: 4px 8px; border-radius: 4px;
+}
+.hero-visual-play {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 68px; height: 68px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.95);
+  color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  padding-left: 4px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+}
+.hero-body { padding: 28px 32px; display: flex; flex-direction: column; gap: 14px; }
+.hero-eyebrow { display: flex; gap: 6px; }
+.hero-title {
+  font-family: var(--serif);
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.hero-scene { color: var(--ink-3); font-size: 14px; line-height: 1.55; max-width: 44ch; }
+.hero-cta {
+  margin-top: auto;
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 13.5px;
+}
+
+/* Video grid */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+.video-card {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.video-thumb {
+  aspect-ratio: 4/3;
+  border-radius: var(--r-md);
+  position: relative;
+  overflow: hidden;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.video-card:hover .video-thumb { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.video-thumb-pattern {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 70% 30%, rgba(255,255,255,0.25), transparent 50%),
+    repeating-linear-gradient(45deg, rgba(0,0,0,0.06) 0 1px, transparent 1px 14px);
+  mix-blend-mode: overlay;
+}
+.video-thumb-label {
+  position: absolute; top: 10px; left: 12px;
+  font-size: 9.5px; letter-spacing: 0.12em;
+  color: rgba(255,255,255,0.9);
+}
+.video-thumb-duration {
+  position: absolute; bottom: 10px; right: 12px;
+  font-size: 10px; letter-spacing: 0.06em;
+  color: rgba(255,255,255,0.9);
+  background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px;
+}
+.video-thumb-play {
+  position: absolute; bottom: 10px; left: 12px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(255,255,255,0.95); color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  padding-left: 2px;
+}
+.video-meta { display: flex; flex-direction: column; gap: 4px; }
+.video-meta-top { display: flex; gap: 6px; }
+.video-title { font-size: 20px; line-height: 1.15; margin-top: 6px; }
+.video-sub { color: var(--ink-3); font-size: 12.5px; display: flex; gap: 6px; align-items: center; }
+.video-sub em { font-style: italic; color: var(--accent); }
+.dot-sep { color: var(--ink-4); }
+
+/* Principles strip */
+.principle-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  margin-top: 72px;
+  padding: 32px 0 0;
+  border-top: 1px solid var(--line);
+}
+.principle-num { font-size: 11px; color: var(--ink-4); letter-spacing: 0.12em; margin-bottom: 12px; }
+.principle-label { font-family: var(--serif); font-size: 22px; letter-spacing: -0.01em; margin-bottom: 8px; }
+.principle-body { color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
+
+/* ---------- Session ---------- */
+.session-main { max-width: 1180px; }
+
+.session-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 28px;
+}
+.session-breadcrumb { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); }
+.session-breadcrumb .serif { font-size: 17px; }
+.crumb-sep { color: var(--ink-4); }
+.session-step-counter { margin-left: auto; font-size: 11px; color: var(--ink-4); letter-spacing: 0.12em; }
+
+.step-rail {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  margin-bottom: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--paper-2);
+  padding: 14px 6px;
+  position: relative;
+}
+.step-rail-item {
+  position: relative;
+  padding: 6px 14px;
+  color: var(--ink-4);
+}
+.step-rail-item.done { color: var(--ink-2); }
+.step-rail-item.active { color: var(--ink); }
+.step-rail-num { font-size: 10px; letter-spacing: 0.12em; margin-bottom: 4px; }
+.step-rail-item.active .step-rail-num { color: var(--accent); }
+.step-rail-label { font-family: var(--serif); font-size: 17px; letter-spacing: -0.01em; }
+.step-rail-caption { font-size: 11.5px; color: var(--ink-4); margin-top: 2px; }
+.step-rail-line {
+  position: absolute;
+  right: -1px; top: 50%;
+  width: 2px; height: 18px; margin-top: -9px;
+  background: var(--line);
+}
+
+/* Scene / video */
+.session-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+.session-scene-wrap { position: sticky; top: 24px; }
+.scene {
+  aspect-ratio: 16/10;
+  border-radius: var(--r-lg);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+.scene-grain {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255,255,255,0.25), transparent 50%),
+    radial-gradient(circle at 70% 70%, rgba(0,0,0,0.2), transparent 55%);
+  mix-blend-mode: overlay;
+  opacity: 0.9;
+}
+.scene-grain.playing { animation: sceneDrift 6s ease-in-out infinite alternate; }
+@keyframes sceneDrift {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(-4%, 2%) scale(1.05); }
+}
+.scene-vignette {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.35) 100%);
+  pointer-events: none;
+}
+.scene-subject {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scene-subject-circle {
+  width: 42%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255,255,255,0.4), transparent 55%),
+    radial-gradient(circle at 60% 70%, rgba(0,0,0,0.3), rgba(0,0,0,0.1) 70%);
+  box-shadow: 0 30px 60px rgba(0,0,0,0.35);
+  opacity: 0.72;
+}
+.scene-subject-circle.breathing { animation: breathe 3.5s ease-in-out infinite alternate; }
+@keyframes breathe {
+  from { transform: scale(0.96); }
+  to   { transform: scale(1.02); }
+}
+.scene-overlay-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  padding: 14px 18px;
+  display: flex; justify-content: space-between; align-items: center;
+  color: rgba(255,255,255,0.9);
+  font-size: 10.5px; letter-spacing: 0.08em;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.25), transparent);
+}
+.rec-dot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: oklch(0.72 0.2 30); margin-right: 6px;
+  box-shadow: 0 0 0 3px oklch(0.72 0.2 30 / 0.25);
+  animation: rec 1.2s ease-in-out infinite;
+}
+@keyframes rec { 50% { opacity: 0.4; } }
+.scene-caselabel { display: flex; align-items: center; }
+.scene-overlay-bottom {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 14px 18px;
+  background: linear-gradient(to top, rgba(0,0,0,0.35), transparent);
+}
+.scene-timeline { display: flex; align-items: center; gap: 12px; }
+.scene-timeline-track { flex: 1; height: 3px; background: rgba(255,255,255,0.2); border-radius: 2px; overflow: hidden; }
+.scene-timeline-fill { height: 100%; background: rgba(255,255,255,0.9); transition: width linear; }
+.scene-timecode { color: rgba(255,255,255,0.8); font-size: 10.5px; letter-spacing: 0.08em; }
+
+.session-scene-meta {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--paper-2);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.scene-meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--ink-2);}
+.scene-meta-row .mono { font-size: 10px; letter-spacing: 0.1em; color: var(--ink-4); text-transform: uppercase; }
+.scene-meta-row em { font-style: italic; color: var(--accent); }
+.dimmed { color: var(--ink-4); }
+
+/* Stage (right column) */
+.session-stage {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 28px;
+  background: var(--paper);
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+}
+.stage-panel { display: flex; flex-direction: column; gap: 20px; flex: 1; }
+.stage-lede { font-size: 26px; line-height: 1.2; letter-spacing: -0.01em; }
+.stage-lede em { color: var(--ink-2); }
+.stage-hint { color: var(--ink-3); font-size: 13px; line-height: 1.55; }
+
+/* Guess input */
+.guess-inputs { display: flex; flex-direction: column; gap: 10px; }
+.guess-input {
+  display: flex; align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--paper);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.guess-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.guess-input input {
+  flex: 1; padding: 14px 16px; border: none; outline: none; background: transparent;
+  font-family: var(--serif); font-size: 22px; letter-spacing: -0.01em;
+}
+.guess-input input::placeholder { color: var(--ink-4); font-style: italic; }
+.guess-or { display: flex; align-items: center; padding: 0 12px; color: var(--ink-4); font-size: 12px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); background: var(--paper-2); }
+.guess-mic {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 18px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font-size: 13px;
+  transition: background 120ms ease, color 120ms ease;
+}
+.guess-mic:hover, .guess-mic.on { background: var(--accent-soft); color: var(--accent); }
+
+/* Reveal */
+.reveal-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10.5px; letter-spacing: 0.1em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 6px 10px;
+  border-radius: 999px;
+  align-self: flex-start;
+}
+.reveal-layout {
+  display: grid;
+  grid-template-columns: 1fr auto 1.3fr;
+  gap: 20px;
+  align-items: center;
+  padding: 4px 0 8px;
+}
+.reveal-yours, .reveal-truth {
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-md);
+  min-height: 110px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.reveal-truth {
+  background: var(--paper-2);
+  border-style: solid;
+}
+.reveal-mini-label { font-size: 9.5px; letter-spacing: 0.12em; color: var(--ink-4); text-transform: uppercase; }
+.reveal-yours-value { font-size: 22px; color: var(--ink-3); font-style: italic; }
+.reveal-word { font-size: 40px; line-height: 1; letter-spacing: -0.02em; color: var(--ink); }
+.reveal-phonetic { font-size: 13px; color: var(--ink-3); }
+.reveal-gloss { font-size: 14px; color: var(--ink-2); }
+.reveal-arrow { color: var(--ink-4); }
+.reveal-phrase {
+  padding: 18px;
+  border-radius: var(--r-md);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+}
+.reveal-phrase-text { font-size: 24px; letter-spacing: -0.01em; margin: 6px 0 4px; line-height: 1.3; }
+.reveal-phrase-gloss { color: var(--ink-3); font-size: 13.5px; font-style: italic; }
+
+/* Shadow */
+.shadow-phrase { padding: 4px 0; }
+.shadow-phrase-text { font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; margin: 8px 0 4px; }
+.shadow-phrase-phonetic { color: var(--ink-3); font-size: 13px; }
+
+.shadow-controls { display: flex; gap: 10px; align-items: center; }
+.shadow-record {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--paper-2);
+  font-size: 14px; font-weight: 500;
+  transition: all 160ms ease;
+  position: relative;
+}
+.shadow-record:hover { background: var(--paper-3); border-color: var(--line-2); }
+.shadow-record.recording { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.shadow-record-core {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--paper);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.shadow-record.recording .shadow-record-core { background: var(--accent); color: white; border-color: var(--accent); }
+.shadow-record-ring {
+  position: absolute; inset: -4px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--accent);
+  animation: pulse-ring 1.2s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes pulse-ring {
+  from { opacity: 0.6; transform: scale(1); }
+  to   { opacity: 0;   transform: scale(1.03); }
+}
+
+/* Waveforms */
+.shadow-wave {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 16px 18px;
+  background: var(--paper-2);
+}
+.shadow-wave-header { display: flex; flex-direction: column; gap: 18px; }
+.shadow-wave-label { font-size: 9.5px; letter-spacing: 0.12em; color: var(--ink-4); margin-bottom: 6px; }
+.shadow-wave-row { display: flex; align-items: flex-end; gap: 2px; height: 54px; }
+.wave-bar { flex: 1; border-radius: 1px; min-height: 2px; transition: height 200ms ease; }
+.wave-bar-native { background: var(--ink-3); opacity: 0.5; }
+.wave-bar-user { background: var(--accent); }
+.shadow-wave-legend {
+  display: flex; gap: 16px;
+  margin-top: 12px;
+  font-size: 11.5px; color: var(--ink-3);
+}
+.shadow-wave-legend span { display: flex; align-items: center; gap: 6px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.legend-line { width: 14px; height: 2px; border-radius: 1px; }
+
+/* Phoneme chips */
+.shadow-chips {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 16px 18px;
+  background: var(--paper-2);
+}
+.shadow-chips-label { font-size: 9.5px; letter-spacing: 0.1em; color: var(--ink-4); margin-bottom: 12px; }
+.shadow-chips-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.phoneme-chip {
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  min-width: 72px;
+  transition: all 200ms ease;
+}
+.phoneme-chip.hit { background: var(--accent-soft); border-color: var(--accent); }
+.phoneme-chip.trying { background: var(--amber-soft); border-color: var(--amber); }
+.phoneme-chip.pending { opacity: 0.55; }
+.phoneme-chip-symbol { display: block; font-size: 22px; letter-spacing: 0.02em; color: var(--ink); }
+.phoneme-chip.hit .phoneme-chip-symbol { color: var(--accent); }
+.phoneme-chip-meter { display: block; height: 3px; background: var(--line); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+.phoneme-chip-meter span { display: block; height: 100%; background: var(--accent); transition: width 400ms ease; }
+.phoneme-chip.trying .phoneme-chip-meter span { background: var(--amber); }
+.shadow-chips-caption { margin-top: 12px; font-size: 11.5px; color: var(--ink-3); }
+
+/* Pitch curve */
+.shadow-pitch {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  background: var(--paper-2);
+}
+.shadow-pitch-label { font-size: 9.5px; letter-spacing: 0.1em; color: var(--ink-4); margin-bottom: 6px; }
+.shadow-pitch-legend { display: flex; gap: 16px; font-size: 11.5px; color: var(--ink-3); margin-top: 8px; }
+.shadow-pitch-legend span { display: flex; align-items: center; gap: 6px; }
+
+.shadow-feedback {
+  border-top: 1px dashed var(--line);
+  padding-top: 16px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.shadow-feedback-text { font-size: 18px; line-height: 1.45; color: var(--ink); }
+.shadow-feedback-text em { font-style: italic; color: var(--accent); font-weight: 500; }
+
+/* Respond */
+.respond-question {
+  padding: 18px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.respond-question-text { font-size: 26px; line-height: 1.3; margin-top: 6px; }
+.respond-result {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 22px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-md);
+}
+.respond-result-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10.5px; letter-spacing: 0.12em; color: var(--accent); align-self: flex-start;
+  background: var(--paper); padding: 5px 10px; border-radius: 999px;
+}
+.respond-result-quote { font-size: 28px; letter-spacing: -0.01em; color: var(--ink); }
+.respond-result-sub { font-size: 13px; color: var(--ink-2); }
+.respond-result-sub strong { color: var(--ink); font-weight: 600; }
+
+/* ---------- Summary ---------- */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.summary-card {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+}
+.summary-card-wide { grid-column: 1 / -1; }
+.summary-discovered-word { font-size: 46px; line-height: 1; margin-bottom: 8px; letter-spacing: -0.02em; }
+.summary-discovered-meta { color: var(--ink-3); font-size: 13.5px; display: flex; gap: 8px; align-items: center; }
+.summary-discovered-meta .sep { color: var(--ink-4); }
+.summary-discovered-context { font-size: 13px; color: var(--ink-2); margin-top: 14px; line-height: 1.55; }
+.summary-discovered-context em { color: var(--accent); font-style: italic; }
+
+.pron-bars { display: flex; align-items: flex-end; gap: 14px; height: 130px; padding: 8px 4px; }
+.pron-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; height: 100%; }
+.pron-bar {
+  width: 100%;
+  background: linear-gradient(180deg, var(--accent) 0%, oklch(0.75 0.06 155) 100%);
+  border-radius: 6px 6px 0 0;
+  transition: height 400ms ease;
+}
+.pron-bar-label { font-size: 10px; color: var(--ink-4); letter-spacing: 0.08em; }
+.pron-bar-val { font-family: var(--serif); font-size: 17px; color: var(--ink); }
+.pron-delta { margin-top: 12px; font-size: 13.5px; color: var(--ink-2); }
+.pron-delta em { font-style: italic; color: var(--accent); }
+
+.summary-timeline { display: flex; flex-direction: column; gap: 12px; padding: 4px 0; }
+.timeline-row { display: grid; grid-template-columns: 60px 20px 1fr; align-items: center; gap: 12px; }
+.timeline-time { font-size: 11px; color: var(--ink-4); letter-spacing: 0.06em; }
+.timeline-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); justify-self: center; box-shadow: 0 0 0 4px var(--accent-soft); }
+.timeline-label { color: var(--ink-2); font-size: 14px; }
+.timeline-label em { font-style: italic; color: var(--ink); font-weight: 500; }
+
+.summary-flow { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.flow-gauge { position: relative; width: 120px; }
+.flow-gauge-value { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); font-size: 26px; letter-spacing: -0.01em; }
+.flow-sub { color: var(--ink-3); font-size: 13px; line-height: 1.55; }
+
+.summary-cta { display: flex; gap: 10px; margin-top: 28px; }
+
+/* ---------- Vocab ---------- */
+.vocab-table {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  overflow: hidden;
+}
+.vocab-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1.3fr 0.9fr 0.5fr 0.4fr 1fr;
+  gap: 14px;
+  padding: 12px 18px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.vocab-row:last-child { border-bottom: none; }
+.vocab-head {
+  background: var(--paper-2);
+  font-size: 10px; letter-spacing: 0.12em; color: var(--ink-4); text-transform: uppercase;
+}
+.vocab-word { font-size: 20px; letter-spacing: -0.01em; }
+.vocab-dim { color: var(--ink-3); font-size: 12.5px; }
+.vocab-conf { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+.vocab-conf-bar { flex: 1; max-width: 100px; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.vocab-conf-bar div { height: 100%; border-radius: 2px; transition: width 300ms ease; }
+
+.vocab-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 28px; padding-top: 20px; border-top: 1px dashed var(--line);
+  gap: 20px;
+}
+.vocab-footer-text { color: var(--ink-2); font-size: 14px; }
+.vocab-footer-text em { color: var(--accent); font-style: italic; }
+
+/* ---------- Responsive safety ---------- */
+@media (max-width: 1100px) {
+  .session-layout { grid-template-columns: 1fr; }
+  .hero-card { grid-template-columns: 1fr; }
+  .header-stats { gap: 20px; }
+}
+
+  </style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+<script>  window.__TWEAKS__ = /*EDITMODE-BEGIN*/{"accent":"sage","shadowMode":"pitch"}/*EDITMODE-END*/;</script>
+<script type="text/babel" data-presets="react">
+// icons.jsx — tiny inline SVG icons, stroke-based
+const Icon = {
+  Home: (p) => (
+    <svg viewBox="0 0 16 16" fill="none" width={p.size||14} height={p.size||14}>
+      <path d="M2.5 7L8 2.5 13.5 7v6a1 1 0 0 1-1 1h-2.5v-4h-3v4H3.5a1 1 0 0 1-1-1V7z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/>
+    </svg>
+  ),
+  Play: (p) => (
+    <svg viewBox="0 0 16 16" fill="none" width={p.size||14} height={p.size||14}>
+      <path d="M5 3.5l7 4.5-7 4.5v-9z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" fill="currentColor" fillOpacity="0.15"/>
+    </svg>
+  ),
+  Book: (p) => (
+    <svg viewBox="0 0 16 16" fill="none" width={p.size||14} height={p.size||14}>
+      <path d="M3 2.5h5a2 2 0 0 1 2 2v9a1.5 1.5 0 0 0-1.5-1.5H3v-9.5z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/>
+      <path d="M13 2.5H8a2 2 0 0 0-2 2v9a1.5 1.5 0 0 1 1.5-1.5H13v-9.5z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"/>
+    </svg>
+  ),
+  Spark: (p) => (
+    <svg viewBox="0 0 16 16" fill="none" width={p.size||14} height={p.size||14}>
+      <path d="M8 2v4M8 10v4M2 8h4M10 8h4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
+      <circle cx="8" cy="8" r="1.5" stroke="currentColor" strokeWidth="1.2"/>
+    </svg>
+  ),
+  Chart: (p) => (
+    <svg viewBox="0 0 16 16" fill="none" width={p.size||14} height={p.size||14}>
+      <path d="M2.5 13.5h11M4 11V8M7 11V5M10 11V9M13 11V3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
+    </svg>
+  ),
+  Mic: (p) => (
+    <svg viewBox="0 0 16 16" fill="none" width={p.size||14} height={p.size||14}>
+      <rect x="6" y="2" width="4" height="8" rx="2" stroke="currentColor" strokeWidth="1.2"/>
+      <path d="M3.5 8.5a4.5 4.5 0 0 0 9 0M8 13v1.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
+    </svg>
+  ),
+  MicFilled: (p) => (
+    <svg viewBox="0 0 16 16" fill="none" width={p.size||14} height={p.size||14}>
+      <rect x="6" y="2" width="4" height="8" rx="2" fill="currentColor"/>
+      <path d="M3.5 8.5a4.5 4.5 0 0 0 9 0M8 13v1.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
+    </svg>
+  ),
+  Arrow: (p) => (
+    <svg viewBox="0 0 16 16" fill="none" width={p.size||14} height={p.size||14}>
+      <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  ),
+  Check: (p) => (
+    <svg viewBox="0 0 16 16" fill="none" width={p.size||14} height={p.size||14}>
+      <path d="M3 8.5l3 3 7-7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  ),
+  Loop: (p) => (
+    <svg viewBox="0 0 16 16" fill="none" width={p.size||14} height={p.size||14}>
+      <path d="M2.5 8a5.5 5.5 0 0 1 10-3.2M13.5 8a5.5 5.5 0 0 1-10 3.2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
+      <path d="M10 2.5l2.5 2-2.5 2M6 13.5l-2.5-2 2.5-2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  ),
+  Sparkle: (p) => (
+    <svg viewBox="0 0 16 16" fill="none" width={p.size||14} height={p.size||14}>
+      <path d="M8 2l1.2 3.8L13 7l-3.8 1.2L8 12l-1.2-3.8L3 7l3.8-1.2L8 2z" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round"/>
+    </svg>
+  ),
+  Eye: (p) => (
+    <svg viewBox="0 0 16 16" fill="none" width={p.size||14} height={p.size||14}>
+      <path d="M1.5 8S3.5 3.5 8 3.5 14.5 8 14.5 8 12.5 12.5 8 12.5 1.5 8 1.5 8z" stroke="currentColor" strokeWidth="1.2"/>
+      <circle cx="8" cy="8" r="2" stroke="currentColor" strokeWidth="1.2"/>
+    </svg>
+  ),
+  Tweak: (p) => (
+    <svg viewBox="0 0 16 16" fill="none" width={p.size||14} height={p.size||14}>
+      <path d="M3 4h10M3 8h6M3 12h10" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
+      <circle cx="11" cy="4" r="1.5" stroke="currentColor" strokeWidth="1.2" fill="var(--paper)"/>
+      <circle cx="5" cy="12" r="1.5" stroke="currentColor" strokeWidth="1.2" fill="var(--paper)"/>
+    </svg>
+  ),
+};
+
+window.Icon = Icon;
+
+</script>
+<script type="text/babel" data-presets="react">
+// data.jsx — 16 cases with user-curated Pexels videos matched to each scene
+
+// Pexels CDN — hardcoded direct links (filenames vary per video, not derivable from ID)
+const VP_VIDEOS = {
+  '29719125': 'https://videos.pexels.com/video-files/29719125/12778464_2560_1440_24fps.mp4',
+  '26798535': 'https://videos.pexels.com/video-files/26798535/12009170_2560_1440_60fps.mp4',
+  '4465861':  'https://videos.pexels.com/video-files/4465861/4465861-uhd_2560_1440_30fps.mp4',
+  '7984171':  'https://videos.pexels.com/video-files/7984171/7984171-uhd_2732_1440_25fps.mp4',
+  '5219146':  'https://videos.pexels.com/video-files/5219146/5219146-uhd_2560_1440_30fps.mp4',
+  '6180853':  'https://videos.pexels.com/video-files/6180853/6180853-uhd_2560_1440_25fps.mp4',
+  '6413969':  'https://videos.pexels.com/video-files/6413969/6413969-uhd_2560_1440_24fps.mp4',
+  '4667486':  'https://videos.pexels.com/video-files/4667486/4667486-uhd_2560_1440_24fps.mp4',
+  '7491311':  'https://videos.pexels.com/video-files/7491311/7491311-hd_1280_720_30fps.mp4',
+  '8103033':  'https://videos.pexels.com/video-files/8103033/8103033-hd_1920_1080_25fps.mp4',
+  '6951811':  'https://videos.pexels.com/video-files/6951811/6951811-uhd_2560_1440_25fps.mp4',
+  '10464558': 'https://videos.pexels.com/video-files/10464558/10464558-uhd_2732_1440_25fps.mp4',
+  '8198499':  'https://videos.pexels.com/video-files/8198499/8198499-hd_1920_1080_25fps.mp4',
+  '6952135':  'https://videos.pexels.com/video-files/6952135/6952135-uhd_2560_1440_25fps.mp4',
+  '8199325':  'https://videos.pexels.com/video-files/8199325/8199325-hd_1920_1080_25fps.mp4',
+  '8244305':  'https://videos.pexels.com/video-files/8244305/8244305-uhd_2560_1440_25fps.mp4',
+};
+const vpUrl   = (id) => VP_VIDEOS[id] || '';
+// Some videos use descriptive slugs; others use pexels-photo-{id}
+const VP_THUMBS = {
+  '8103033':  'https://images.pexels.com/videos/8103033/adult-asian-brainstorming-business-8103033.jpeg?auto=compress&cs=tinysrgb&w=500',
+  '6952135':  'https://images.pexels.com/videos/6952135/conference-diverse-european-union-man-6952135.jpeg?auto=compress&cs=tinysrgb&w=500',
+  '6951811':  'https://images.pexels.com/videos/6951811/speaker-answering-a-question-from-man-6951811.jpeg?auto=compress&cs=tinysrgb&w=500',
+};
+// 4465861 and 6180853 have no accessible JPEG thumbnail — library card falls back to video first-frame
+const vpThumb = (id) => VP_THUMBS[id] || `https://images.pexels.com/videos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500`;
+
+const LIBRARY = [
+
+  // ═══ A1 ═══
+
+  {
+    id: 'baristas', lang: 'fr', theme: 'Greetings', level: 'A1', duration: 20,
+    title: 'Behind the counter',
+    target: 'bonjour', gloss: 'hello / good morning', phonetic: '/bɔ̃.ʒuʁ/',
+    phrase: 'Bonjour ! Ça va, ce matin ?',
+    phraseGloss: 'Hello! How are you this morning?',
+    scene: 'Two baristas chat behind the counter of a busy coffee shop — catching up between orders as customers fill the café around them.',
+    question: 'How do the baristas greet each other at the start of their shift?',
+    answerHints: ['bonjour','hello','good morning'],
+    paletteA: 'oklch(0.70 0.09 55)', paletteB: 'oklch(0.48 0.08 40)',
+    new: 1, known: 3, caseNo: '001',
+    videoUrl: vpUrl('29719125'),
+    poster:   vpThumb('29719125'),
+    objects: ['barista','coffee counter','customers','morning rush'],
+  },
+  {
+    id: 'ordering', lang: 'fr', theme: 'Food', level: 'A1', duration: 22,
+    title: 'Ordering at the counter',
+    target: 'café', gloss: 'coffee', phonetic: '/ka.fe/',
+    phrase: "Un café, s'il vous plaît — c'est combien ?",
+    phraseGloss: "A coffee, please — how much is it?",
+    scene: 'A woman holds out money at a café counter while their friend behind the register taps the order into a tablet.',
+    question: 'What do they order and how do they ask the price?',
+    answerHints: ['café','coffee','espresso','combien'],
+    paletteA: 'oklch(0.52 0.08 52)', paletteB: 'oklch(0.34 0.06 42)',
+    new: 1, known: 5, caseNo: '002',
+    videoUrl: vpUrl('26798535'),
+    poster:   vpThumb('26798535'),
+    objects: ['counter','tablet','money','two women'],
+  },
+  {
+    id: 'journal', lang: 'fr', theme: 'Life', level: 'A1', duration: 24,
+    title: 'Writing in the sun',
+    target: 'journal', gloss: 'journal / diary', phonetic: '/ʒuʁ.nal/',
+    phrase: "Il fait si beau… j'ouvre mon journal et j'écris.",
+    phraseGloss: "It's so beautiful out… I open my journal and write.",
+    scene: 'A person sits alone in a sunny park, lost in their thoughts as they write in their journal — we hear their voice as if from inside their head.',
+    question: "What does their inner voice say as they settle into the park?",
+    answerHints: ['journal','diary','écrire','writing','beau'],
+    paletteA: 'oklch(0.82 0.09 92)', paletteB: 'oklch(0.62 0.08 75)',
+    new: 1, known: 4, caseNo: '003',
+    videoUrl: vpUrl('4465861'),
+    poster:   vpThumb('4465861'),
+    objects: ['park bench','journal','pen','sunshine'],
+  },
+
+  // ═══ A2 ═══
+
+  {
+    id: 'cinema', lang: 'fr', theme: 'Leisure', level: 'A2', duration: 30,
+    title: "Shh — we're watching!",
+    target: 'film', gloss: 'film / movie', phonetic: '/film/',
+    phrase: 'Chut — tu aimes le film jusqu\'ici ?',
+    phraseGloss: 'Shh — do you like the film so far?',
+    scene: 'Two people lean together and whisper in a packed movie theater, rows of other viewers visible in the dark behind them.',
+    question: 'What do they whisper about while the audience watches around them?',
+    answerHints: ['film','cinéma','movie'],
+    paletteA: 'oklch(0.25 0.05 270)', paletteB: 'oklch(0.18 0.04 290)',
+    new: 2, known: 12, caseNo: '004',
+    videoUrl: vpUrl('7984171'),
+    poster:   vpThumb('7984171'),
+    objects: ['cinema seats','screen glow','whisper','audience'],
+  },
+  {
+    id: 'map', lang: 'fr', theme: 'Travel', level: 'A2', duration: 32,
+    title: "We're lost — check the map",
+    target: 'carte', gloss: 'map', phonetic: '/kaʁt/',
+    phrase: 'Attends — où est-ce qu\'on est sur la carte ?',
+    phraseGloss: "Wait — where are we on the map?",
+    scene: 'Two people stand together, puzzling over a map they\'re holding, trying to figure out where to go next.',
+    question: 'What do they consult to work out where they are?',
+    answerHints: ['carte','map','plan'],
+    paletteA: 'oklch(0.60 0.08 38)', paletteB: 'oklch(0.40 0.07 25)',
+    new: 2, known: 16, caseNo: '005',
+    videoUrl: vpUrl('5219146'),
+    poster:   vpThumb('5219146'),
+    objects: ['map','fingers','navigation','tourists'],
+  },
+  {
+    id: 'directions', lang: 'fr', theme: 'Travel', level: 'A2', duration: 28,
+    title: "Turn right at the crossroads",
+    target: 'carrefour', gloss: 'crossroads / intersection', phonetic: '/kaʁ.fuʁ/',
+    phrase: 'Tournez à droite au prochain carrefour — vous y êtes.',
+    phraseGloss: 'Turn right at the next crossroads — you\'re there.',
+    scene: 'A couple pauses with a map and one of them points ahead — someone is giving them street directions to where they need to go.',
+    question: 'Which direction are they told to turn, and at what landmark?',
+    answerHints: ['carrefour','droite','right','crossroads'],
+    paletteA: 'oklch(0.72 0.07 68)', paletteB: 'oklch(0.50 0.06 52)',
+    new: 2, known: 18, caseNo: '006',
+    videoUrl: vpUrl('6180853'),
+    poster:   vpThumb('6180853'),
+    objects: ['couple','map','pointing','street'],
+  },
+  {
+    id: 'train-farewell', lang: 'fr', theme: 'Travel', level: 'A2', duration: 28,
+    title: "Goodbye at the platform",
+    target: 'manquer', gloss: 'to miss (someone)', phonetic: '/mɑ̃.ke/',
+    phrase: 'Tu vas me manquer. Bon voyage !',
+    phraseGloss: 'I\'ll miss you. Have a good trip!',
+    scene: 'An elderly person parts ways with someone at a train platform — they exchange a few last words before turning to go.',
+    question: 'What do they say as they say goodbye?',
+    answerHints: ['manquer','miss','manqueras','voyage'],
+    paletteA: 'oklch(0.50 0.06 230)', paletteB: 'oklch(0.34 0.05 248)',
+    new: 2, known: 20, caseNo: '007',
+    videoUrl: vpUrl('6413969'),
+    poster:   vpThumb('6413969'),
+    objects: ['train platform','farewell','elderly woman','suitcase'],
+  },
+
+  // ═══ B1 ═══
+
+  {
+    id: 'davantage', lang: 'fr', theme: 'Life', level: 'B1', duration: 48,
+    title: "If only we had more time",
+    target: 'davantage', gloss: 'more / further', phonetic: '/da.vɑ̃.taʒ/',
+    phrase: "Si j'avais plus de temps, je voyagerais davantage.",
+    phraseGloss: 'If I had more time, I would travel more.',
+    scene: 'Two men sit across from each other at a café, deep in conversation over their coffee — the kind of talk that drifts into big dreams.',
+    question: 'What do they say they would do if they had more time?',
+    answerHints: ['voyager','davantage','travel','more'],
+    paletteA: 'oklch(0.55 0.06 172)', paletteB: 'oklch(0.36 0.05 185)',
+    new: 2, known: 26, caseNo: '008',
+    videoUrl: vpUrl('4667486'),
+    poster:   vpThumb('4667486'),
+    objects: ['café table','coffee cups','two men','conversation'],
+  },
+  {
+    id: 'accord', lang: 'fr', theme: 'Work', level: 'B1', duration: 44,
+    title: 'We need to agree on the details',
+    target: "d'accord", gloss: 'agreed / in agreement', phonetic: '/da.kɔʁ/',
+    phrase: "Il faudrait qu'on se mette d'accord sur les détails.",
+    phraseGloss: 'We need to agree on the details.',
+    scene: 'Three colleagues are seated in an office — one in the middle leads the conversation, presenting their business case to the two on either side.',
+    question: 'What do they say the team needs to do before moving forward?',
+    answerHints: ["d'accord",'agree','accord','détails'],
+    paletteA: 'oklch(0.48 0.07 225)', paletteB: 'oklch(0.32 0.05 240)',
+    new: 2, known: 32, caseNo: '009',
+    videoUrl: vpUrl('7491311'),
+    poster:   vpThumb('7491311'),
+    objects: ['sofa','colleagues','papers','office'],
+  },
+
+  // ═══ B2 ═══
+
+  {
+    id: 'strategie', lang: 'fr', theme: 'Work', level: 'B2', duration: 58,
+    title: 'Rethinking the strategy',
+    target: 'stratégie', gloss: 'strategy', phonetic: '/stʁa.te.ʒi/',
+    phrase: "Il se peut qu'on doive revoir entièrement notre stratégie.",
+    phraseGloss: "It's possible we'll need to completely rethink our strategy.",
+    scene: 'A person leads a team meeting at a whiteboard in a conference room — marker in hand, colleagues watching as they walk the group through a new direction.',
+    question: 'What do they say the team may need to completely rethink?',
+    answerHints: ['stratégie','strategy','plan'],
+    paletteA: 'oklch(0.44 0.07 252)', paletteB: 'oklch(0.30 0.05 262)',
+    new: 3, known: 40, caseNo: '010',
+    videoUrl: vpUrl('8103033'),
+    poster:   vpThumb('8103033'),
+    objects: ['whiteboard','businessman','lecture','colleagues'],
+  },
+  {
+    id: 'souligner', lang: 'fr', theme: 'Work', level: 'B2', duration: 60,
+    title: "Making the point",
+    target: 'souligner', gloss: 'to underline / to emphasize', phonetic: '/su.li.ɲe/',
+    phrase: "Je tiens à souligner l'importance de cette décision.",
+    phraseGloss: "I want to emphasize the importance of this decision.",
+    scene: 'A speaker at a conference table takes a pointed question from across the room — leaning forward, gesturing carefully to underline their answer.',
+    question: 'What do they want to emphasize in their response?',
+    answerHints: ['souligner','importance','emphasize','décision'],
+    paletteA: 'oklch(0.50 0.07 300)', paletteB: 'oklch(0.34 0.06 312)',
+    new: 3, known: 46, caseNo: '011',
+    videoUrl: vpUrl('6951811'),
+    poster:   vpThumb('6951811'),
+    objects: ['conference table','speaker','Q&A','gesture'],
+  },
+
+  // ═══ C1 ═══
+
+  {
+    id: 'degradee', lang: 'fr', theme: 'News', level: 'C1', duration: 68,
+    title: 'The state of affairs',
+    target: 'dégradée', gloss: 'deteriorated / worsened', phonetic: '/de.ɡʁa.de/',
+    phrase: "Force est de constater que la situation s'est considérablement dégradée ces derniers mois.",
+    phraseGloss: "We must acknowledge that the situation has considerably deteriorated in recent months.",
+    scene: 'A journalist delivers their report directly to camera on location — composed and serious as they address viewers from the scene.',
+    question: 'How do they describe the way the situation has changed in recent months?',
+    answerHints: ['dégradée','deteriorated','worsened'],
+    paletteA: 'oklch(0.30 0.04 30)', paletteB: 'oklch(0.20 0.03 20)',
+    new: 3, known: 54, caseNo: '012',
+    videoUrl: vpUrl('10464558'),
+    poster:   vpThumb('10464558'),
+    objects: ['reporter','crime scene','camera','microphone'],
+  },
+  {
+    id: 'nuancer', lang: 'fr', theme: 'Culture', level: 'C1', duration: 88,
+    title: 'A word of qualification',
+    target: 'nuancer', gloss: 'to qualify / to add nuance', phonetic: '/nɥɑ̃.se/',
+    phrase: "Il convient de nuancer ce propos à la lumière des événements récents.",
+    phraseGloss: "It is fitting to qualify this statement in light of recent events.",
+    scene: 'A professor lectures at the front of a classroom, students watching attentively as they pause mid-point to add a careful qualification.',
+    question: 'In light of what do they say the statement needs to be qualified?',
+    answerHints: ['nuancer','qualifier','événements','recent events'],
+    paletteA: 'oklch(0.36 0.05 258)', paletteB: 'oklch(0.48 0.06 42)',
+    new: 3, known: 60, caseNo: '013',
+    videoUrl: vpUrl('8198499'),
+    poster:   vpThumb('8198499'),
+    objects: ['instructor','students','classroom','raised hand'],
+  },
+  {
+    id: 'aboutir', lang: 'fr', theme: 'News', level: 'C1', duration: 76,
+    title: "The negotiations will come through",
+    target: 'aboutir', gloss: 'to succeed / to lead to a result', phonetic: '/a.bu.tiʁ/',
+    phrase: "Tout porte à croire que les négociations aboutiront d'ici la fin du mois.",
+    phraseGloss: "Everything suggests the negotiations will succeed by the end of the month.",
+    scene: 'A diplomat speaks from a formal podium, measured and authoritative, delivering a statement on the progress of ongoing negotiations.',
+    question: 'By when do they say the negotiations are expected to produce a result?',
+    answerHints: ['aboutir','aboutiront','fin du mois','end of month'],
+    paletteA: 'oklch(0.34 0.05 200)', paletteB: 'oklch(0.22 0.04 220)',
+    new: 3, known: 62, caseNo: '014',
+    videoUrl: vpUrl('6952135'),
+    poster:   vpThumb('6952135'),
+    objects: ['podium','diplomat','speech','formal setting'],
+  },
+
+  // ═══ C2 ═══
+
+  {
+    id: 'aune', lang: 'fr', theme: 'Philosophy', level: 'C2', duration: 88,
+    title: "A dated reading",
+    target: "à l'aune", gloss: 'by the yardstick of / measured against', phonetic: '/a.lon/',
+    phrase: "À l'aune des bouleversements géopolitiques actuels, cette lecture paraît singulièrement datée.",
+    phraseGloss: "Measured against today's geopolitical upheavals, this reading seems singularly dated.",
+    scene: 'Two students browse the library stacks together, pulling books from shelves and talking through what they find — a quiet intellectual exchange between the rows.',
+    question: 'Against what backdrop does the text they are discussing seem dated?',
+    answerHints: ['géopolitiques','actuels','upheaval','datée'],
+    paletteA: 'oklch(0.30 0.04 52)', paletteB: 'oklch(0.42 0.06 32)',
+    new: 3, known: 68, caseNo: '015',
+    videoUrl: vpUrl('8199325'),
+    poster:   vpThumb('8199325'),
+    objects: ['library','books','students','reading'],
+  },
+  {
+    id: 'nonobstant', lang: 'fr', theme: 'Philosophy', level: 'C2', duration: 96,
+    title: "Despite everything",
+    target: 'nonobstant', gloss: 'notwithstanding', phonetic: '/nɔ.nɔbs.tɑ̃/',
+    phrase: "Nonobstant les réserves que l'on pourrait émettre, force est d'admettre la pertinence de la démarche.",
+    phraseGloss: "Notwithstanding the reservations one might raise, we must acknowledge the relevance of the approach.",
+    scene: 'A person stands at the front of a small stage, engaging directly with colleagues seated around them in a lively intellectual debate — their tone measured, their argument precise.',
+    question: 'Despite what reservations must one still acknowledge the relevance of the approach?',
+    answerHints: ['réserves','reservations','nonobstant'],
+    paletteA: 'oklch(0.26 0.04 262)', paletteB: 'oklch(0.38 0.06 42)',
+    new: 4, known: 74, caseNo: '016',
+    videoUrl: vpUrl('8244305'),
+    poster:   vpThumb('8244305'),
+    objects: ['stage','debate','colleagues','gesture'],
+  },
+];
+
+// A1×3, A2×4, B1×2, B2×2, C1×3, C2×2 = 16 total
+const LEVEL_PROGRESS = {
+  'A1': { completed: 3, total: 3,  wordsLearned: 7,  wordsTotal: 7   },
+  'A2': { completed: 1, total: 4,  wordsLearned: 2,  wordsTotal: 28  },
+  'B1': { completed: 0, total: 2,  wordsLearned: 0,  wordsTotal: 28  },
+  'B2': { completed: 0, total: 2,  wordsLearned: 0,  wordsTotal: 44  },
+  'C1': { completed: 0, total: 3,  wordsLearned: 0,  wordsTotal: 54  },
+  'C2': { completed: 0, total: 2,  wordsLearned: 0,  wordsTotal: 24  },
+};
+
+const DISCOVERED = [
+  { word: 'bonjour',       gloss: 'hello',           case: '001', level: 'A1', phonetic: '/bɔ̃.ʒuʁ/',    theme: 'Greetings', confidence: 0.96, reps: 14, first: 'Mar 28' },
+  { word: 'merci',         gloss: 'thank you',       case: '—',   level: 'A1', phonetic: '/mɛʁ.si/',    theme: 'Greetings', confidence: 0.94, reps: 12, first: 'Mar 28' },
+  { word: "s'il vous plaît",gloss: 'please',         case: '—',   level: 'A1', phonetic: '/sil vu plɛ/',theme: 'Greetings', confidence: 0.79, reps: 9,  first: 'Mar 28' },
+  { word: 'café',          gloss: 'coffee',          case: '002', level: 'A1', phonetic: '/ka.fe/',     theme: 'Food',      confidence: 0.92, reps: 8,  first: 'Apr 2'  },
+  { word: 'voudrais',      gloss: 'would like',      case: '002', level: 'A1', phonetic: '/vu.dʁɛ/',   theme: 'Grammar',   confidence: 0.74, reps: 7,  first: 'Apr 2'  },
+  { word: 'journal',       gloss: 'journal / diary', case: '003', level: 'A1', phonetic: '/ʒuʁ.nal/',  theme: 'Life',      confidence: 0.85, reps: 5,  first: 'Apr 4'  },
+  { word: 'film',          gloss: 'film / movie',    case: '004', level: 'A2', phonetic: '/film/',     theme: 'Leisure',   confidence: 0.88, reps: 5,  first: 'Apr 5'  },
+  { word: 'carte',         gloss: 'map',             case: '005', level: 'A2', phonetic: '/kaʁt/',     theme: 'Travel',    confidence: 0.80, reps: 4,  first: 'Apr 7'  },
+  { word: 'carrefour',     gloss: 'crossroads',      case: '006', level: 'A2', phonetic: '/kaʁ.fuʁ/', theme: 'Travel',    confidence: 0.72, reps: 3,  first: 'Apr 9'  },
+  { word: 'manquer',       gloss: 'to miss',         case: '007', level: 'A2', phonetic: '/mɑ̃.ke/',   theme: 'Emotions',  confidence: 0.66, reps: 2,  first: 'Apr 10' },
+  { word: 'davantage',     gloss: 'more / further',  case: '008', level: 'B1', phonetic: '/da.vɑ̃.taʒ/',theme: 'Life',    confidence: 0.72, reps: 4,  first: 'Apr 12' },
+  { word: "d'accord",      gloss: 'agreed',          case: '009', level: 'B1', phonetic: '/da.kɔʁ/',  theme: 'Work',      confidence: 0.60, reps: 2,  first: 'Apr 14' },
+  { word: 'stratégie',     gloss: 'strategy',        case: '010', level: 'B2', phonetic: '/stʁa.te.ʒi/',theme: 'Work',  confidence: 0.55, reps: 2,  first: 'Apr 16' },
+  { word: 'souligner',     gloss: 'to emphasize',    case: '011', level: 'B2', phonetic: '/su.li.ɲe/',theme: 'Work',    confidence: 0.48, reps: 1,  first: 'Apr 18' },
+  { word: 'dégradée',      gloss: 'deteriorated',    case: '012', level: 'C1', phonetic: '/de.ɡʁa.de/',theme: 'News',   confidence: 0.44, reps: 1,  first: 'Apr 19' },
+  { word: 'nonobstant',    gloss: 'notwithstanding', case: '016', level: 'C2', phonetic: '/nɔ.nɔbs.tɑ̃/',theme: 'Philosophy', confidence: 0.38, reps: 1, first: 'Apr 19' },
+];
+
+const ACTIVITY = [18, 22, 0, 31, 27, 14, 29, 0, 35, 41, 24, 33, 28, 37];
+
+window.LIBRARY        = LIBRARY;
+window.LEVEL_PROGRESS = LEVEL_PROGRESS;
+window.DISCOVERED     = DISCOVERED;
+window.ACTIVITY       = ACTIVITY;
+
+</script>
+<script type="text/babel" data-presets="react">
+// sidebar.jsx — nav with Today, Library, Session, Discovered, Summary
+
+function Sidebar({ screen, setScreen, discoveredCount, open, onToggle }) {
+  const item = (id, label, IconC, count) => (
+    <button
+      className={'nav-item' + (screen === id ? ' active' : '')}
+      onClick={() => setScreen(id)}
+      title={!open ? label : undefined}
+    >
+      <span className="icon"><IconC/></span>
+      {open && <span>{label}</span>}
+      {open && count != null && <span className="count">{count}</span>}
+    </button>
+  );
+
+  const dots = ACTIVITY.slice(-14).map((v, i) => (
+    <span key={i} className={v > 0 ? 'on' : ''} />
+  ));
+
+  return (
+    <aside className={"sidebar" + (open ? '' : ' collapsed')}>
+      <div className="sidebar-top">
+        <div className="brand">
+          <span className="brand-mark" />
+          {open && <span className="brand-name">Fluent <em>Inference</em></span>}
+        </div>
+        <button
+          className="sidebar-toggle"
+          onClick={onToggle}
+          title={open ? 'Collapse' : 'Expand'}
+          aria-label={open ? 'Collapse sidebar' : 'Expand sidebar'}
+        >
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none">
+            <path d={open ? "M10 3L5 8l5 5" : "M6 3l5 5-5 5"}
+              stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav className="nav">
+        {open && <div className="nav-section">Practice</div>}
+        {item('today',   'Today',        Icon.Home)}
+        {item('library', 'Library',      Icon.Book,   LIBRARY.length)}
+        {item('session', 'In session',   Icon.Play,   'live')}
+        {open && <div className="nav-section">Progress</div>}
+        {item('vocab',   'Discovered',   Icon.Spark,  discoveredCount)}
+        {item('summary', 'Last session', Icon.Chart)}
+      </nav>
+
+      {open && (
+        <div className="streak-card">
+          <div className="streak-label">Current streak</div>
+          <div className="streak-value">12 <em>days</em></div>
+          <div className="streak-dots">{dots}</div>
+          <div style={{marginTop:10,fontSize:11.5,color:'var(--ink-3)',lineHeight:1.5}}>
+            <span className="mono" style={{color:'var(--accent)'}}>●</span> 6h 42m this week · target 2h
+          </div>
+        </div>
+      )}
+
+      {!open && (
+        <div className="sidebar-mini-streak">
+          <div className="mono" style={{fontSize:10,color:'var(--ink-4)',letterSpacing:'0.06em'}}>12d</div>
+        </div>
+      )}
+    </aside>
+  );
+}
+
+window.Sidebar = Sidebar;
+
+</script>
+<script type="text/babel" data-presets="react">
+// today.jsx — Today screen: progress, streak in header, time-based greeting
+
+function Today({ onStart, onGoLibrary }) {
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 5  ? 'Good night'     :
+    hour < 12 ? 'Good morning'   :
+    hour < 17 ? 'Good afternoon' :
+                'Good evening';
+
+  const LEVELS = ['A1','A2','B1','B2','C1','C2'];
+  const currentLevel = LEVELS.find(l => {
+    const p = LEVEL_PROGRESS[l];
+    return p && p.completed < p.total;
+  }) || 'A2';
+  const cp = LEVEL_PROGRESS[currentLevel];
+  const levelPct = cp.total ? Math.round((cp.completed / cp.total) * 100) : 0;
+
+  // Next recommended = first case at current level not yet 'done' (for demo, first in library)
+  const nextCase = LIBRARY.find(v => v.level === currentLevel) || LIBRARY[0];
+
+  // 14-day activity
+  const maxActivity = Math.max(...ACTIVITY, 1);
+
+  return (
+    <div className="main today-main">
+
+      {/* Hero header — greeting + streak */}
+      <div className="today-hero">
+        <div className="today-greeting-block">
+          <div className="page-eyebrow">{new Date().toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'})}</div>
+          <h1 className="today-greeting serif">{greeting}, <em>Isabel.</em></h1>
+          <p className="today-sub">You're on <strong>{currentLevel}</strong> — {cp.completed} of {cp.total} cases complete. Keep the streak alive.</p>
+        </div>
+        <div className="today-streak-block">
+          <div className="today-streak-flame">🔥</div>
+          <div className="today-streak-num serif">12</div>
+          <div className="today-streak-label mono">day streak</div>
+          <div className="today-streak-dots">
+            {ACTIVITY.slice(-7).map((v, i) => (
+              <span key={i} className={"tdot" + (v > 0 ? ' on' : '')} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Level progress */}
+      <section className="today-level-section">
+        <div className="section-eyebrow mono" style={{marginBottom: 12}}>
+          <span className="dot" /> Your pathway · <em style={{fontStyle:'italic', color:'var(--accent)'}}>{currentLevel}</em> in progress
+        </div>
+        <div className="today-level-bar-wrap">
+          <div className="today-level-bar">
+            <div className="today-level-fill" style={{width: `${levelPct}%`}} />
+          </div>
+          <span className="mono today-level-pct">{levelPct}%</span>
+        </div>
+        <div className="today-level-meta mono">
+          {cp.completed}/{cp.total} cases · {cp.wordsLearned}/{cp.wordsTotal} words at this level
+        </div>
+
+        {/* Level ladder (clickable, go to library) */}
+        <div className="today-level-ladder">
+          {LEVELS.map(l => {
+            const p = LEVEL_PROGRESS[l];
+            const pct = p.total ? Math.round((p.completed / p.total) * 100) : 0;
+            const state = p.completed === p.total ? 'done' : p.completed > 0 ? 'active' : 'pending';
+            return (
+              <button
+                key={l}
+                className={"level-step " + state + (l === currentLevel ? ' is-current' : '')}
+                onClick={onGoLibrary}
+                title={`${l} — ${p.completed}/${p.total} cases`}
+              >
+                <div className="level-step-label serif">{l}</div>
+                <div className="level-step-track">
+                  <div className="level-step-fill" style={{width:`${pct}%`}}/>
+                </div>
+                <div className="level-step-meta mono">{p.completed}/{p.total}</div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Next recommended case */}
+      <section>
+        <div className="section-eyebrow mono" style={{marginBottom: 12}}>
+          <span className="dot" /> Next case · <em style={{color:'var(--accent)', fontStyle:'normal'}}>{currentLevel} · {nextCase.theme}</em>
+        </div>
+        <button className="today-next-card" onClick={() => onStart(nextCase)}>
+          <div className="today-next-thumb" style={{
+            background: `linear-gradient(135deg, ${nextCase.paletteA} 0%, ${nextCase.paletteB} 100%)`
+          }}>
+            {nextCase.poster && (
+              <img src={nextCase.poster} alt="" className="today-next-thumb-img"
+                onError={e => e.target.style.display='none'}/>
+            )}
+            <div className="today-next-thumb-overlay">
+              <div className="mono today-thumb-case">CASE {nextCase.caseNo} · {nextCase.duration}S</div>
+              <div className="today-thumb-play">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+                  <path d="M8 5l12 7-12 7V5z" fill="currentColor"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div className="today-next-body">
+            <div className="today-next-tags">
+              <span className="tag tag-level">{nextCase.level}</span>
+              <span className="tag">{nextCase.theme}</span>
+              <span className="tag">{nextCase.known} known · +{nextCase.new} new</span>
+            </div>
+            <div className="today-next-title serif">{nextCase.title}</div>
+            <div className="today-next-phrase mono">"{nextCase.phrase}"</div>
+            <div className="today-next-cta">
+              Begin this case <Icon.Arrow/>
+            </div>
+          </div>
+        </button>
+      </section>
+
+      {/* Activity chart */}
+      <section className="today-activity">
+        <div className="section-eyebrow mono" style={{marginBottom: 12}}>
+          <span className="dot" /> 14-day activity
+        </div>
+        <div className="today-bars">
+          {ACTIVITY.map((v, i) => (
+            <div key={i} className="today-bar-wrap">
+              <div className="today-bar" style={{height: `${(v / maxActivity) * 100}%`, opacity: v > 0 ? 1 : 0.2}}/>
+              <div className="today-bar-min mono">{v > 0 ? v : ''}</div>
+            </div>
+          ))}
+        </div>
+        <div className="mono today-activity-label">minutes · last 14 days · avg {Math.round(ACTIVITY.filter(v=>v>0).reduce((a,b)=>a+b,0)/ACTIVITY.filter(v=>v>0).length)} min/active day</div>
+      </section>
+
+      {/* Quick stats */}
+      <section className="today-stats">
+        <div className="today-stat-card">
+          <div className="today-stat-val serif">{DISCOVERED.length}</div>
+          <div className="today-stat-label">words discovered</div>
+        </div>
+        <div className="today-stat-card">
+          <div className="today-stat-val serif">78<span style={{fontSize:'60%',color:'var(--ink-3)'}}>%</span></div>
+          <div className="today-stat-label">inference rate</div>
+        </div>
+        <div className="today-stat-card">
+          <div className="today-stat-val serif">6<span style={{fontSize:'60%',color:'var(--ink-3)',fontFamily:'var(--sans)',fontWeight:400}}> h 42m</span></div>
+          <div className="today-stat-label">this week</div>
+        </div>
+        <div className="today-stat-card">
+          <div className="today-stat-val serif">{LIBRARY.length}</div>
+          <div className="today-stat-label">cases in library</div>
+          <button className="today-stat-link" onClick={onGoLibrary}>Browse library <Icon.Arrow/></button>
+        </div>
+      </section>
+
+    </div>
+  );
+}
+
+window.Today = Today;
+
+</script>
+<script type="text/babel" data-presets="react">
+// library.jsx — dedicated Library tab with level boxes + thumbnail grid
+
+function LibraryCard({ video, onStart }) {
+  const [imgErr, setImgErr] = React.useState(false);
+  const vidRef = React.useRef(null);
+  const onVideoMeta = () => {
+    const el = vidRef.current;
+    if (el) { try { el.currentTime = 0.1; } catch {} }
+  };
+  return (
+    <button className="lib-card" onClick={() => onStart(video)}>
+      <div className="lib-thumb" style={{
+        background: `linear-gradient(135deg, ${video.paletteA} 0%, ${video.paletteB} 100%)`
+      }}>
+        {video.poster && !imgErr && (
+          <img
+            src={video.poster}
+            alt=""
+            className="lib-thumb-img"
+            onError={() => setImgErr(true)}
+          />
+        )}
+        {imgErr && video.videoUrl && (
+          <video
+            ref={vidRef}
+            src={video.videoUrl + '#t=0.1'}
+            className="lib-thumb-img"
+            muted playsInline preload="metadata"
+            onLoadedMetadata={onVideoMeta}
+            style={{objectFit:'cover'}}
+          />
+        )}
+        <div className="lib-thumb-overlay">
+          <div className="mono lib-case">CASE {video.caseNo}</div>
+          <div className="lib-play-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+              <path d="M7 4l14 8-14 8V4z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div className="mono lib-duration">{video.duration}s</div>
+        </div>
+      </div>
+      <div className="lib-body">
+        <div className="lib-tags">
+          <span className="tag tag-level">{video.level}</span>
+          <span className="tag">{video.theme}</span>
+        </div>
+        <div className="lib-title serif">{video.title}</div>
+        <div className="lib-phrase mono">"{video.target}"</div>
+        <div className="lib-sub">
+          <span>{video.known} known</span>
+          <span className="dot-sep">·</span>
+          <span style={{color:'var(--accent)'}}>+{video.new} new</span>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function Library({ onStart }) {
+  const [levelFilter, setLevelFilter] = React.useState('all');
+  const [themeFilter, setThemeFilter] = React.useState('all');
+
+  const LEVELS = ['A1','A2','B1','B2','C1','C2'];
+  const THEMES = Array.from(new Set(LIBRARY.map(v => v.theme)));
+
+  const filtered = LIBRARY.filter(v =>
+    (levelFilter === 'all' || v.level === levelFilter) &&
+    (themeFilter === 'all' || v.theme === themeFilter)
+  );
+
+  const currentLevel = LEVELS.find(l => {
+    const p = LEVEL_PROGRESS[l];
+    return p && p.completed < p.total;
+  }) || 'A2';
+
+  return (
+    <div className="main">
+      <div className="page-header">
+        <div>
+          <div className="page-eyebrow">French · A1 → C2</div>
+          <h1 className="page-title">Library<br/><em>{LIBRARY.length} cases</em></h1>
+          <p className="page-sub">Every case introduces one new word in full context. Filter by level or theme, then start a case.</p>
+        </div>
+        <div className="header-stats">
+          <div className="stat">
+            <div className="stat-value serif">{LIBRARY.length}</div>
+            <div className="stat-label">cases</div>
+          </div>
+          <div className="stat">
+            <div className="stat-value serif">{Object.values(LEVEL_PROGRESS).reduce((a, p) => a + p.completed, 0)}</div>
+            <div className="stat-label">done</div>
+          </div>
+          <div className="stat">
+            <div className="stat-value serif">{DISCOVERED.length}</div>
+            <div className="stat-label">words</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Level ladder — click to filter */}
+      <section className="level-rail" style={{marginBottom: 28}}>
+        <div className="level-rail-header">
+          <div className="section-eyebrow mono" style={{margin: 0}}>
+            <span className="dot" /> Pathway · <em style={{fontStyle:'italic',color:'var(--accent)'}}>{currentLevel}</em> in progress
+          </div>
+          <div className="level-rail-sub mono" style={{fontSize:10.5, color:'var(--ink-3)'}}>Click a level to filter</div>
+        </div>
+        <div className="level-ladder">
+          {LEVELS.map(l => {
+            const p = LEVEL_PROGRESS[l];
+            const pct = p.total ? Math.round((p.completed / p.total) * 100) : 0;
+            const state = p.completed === p.total ? 'done' : p.completed > 0 ? 'active' : 'pending';
+            return (
+              <button
+                key={l}
+                className={"level-step " + state +
+                  (l === currentLevel ? ' is-current' : '') +
+                  (levelFilter === l ? ' is-filtered' : '')}
+                onClick={() => setLevelFilter(levelFilter === l ? 'all' : l)}
+                title={`${l} — ${p.completed}/${p.total} cases · ${p.wordsLearned} words`}
+              >
+                <div className="level-step-label serif">{l}</div>
+                <div className="level-step-track">
+                  <div className="level-step-fill" style={{width:`${pct}%`}}/>
+                </div>
+                <div className="level-step-meta mono">{p.completed}/{p.total}</div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Filter chips */}
+      <div className="lib-filter-bar">
+        <div className="lib-filter-group">
+          <span className="mono lib-filter-label">Level</span>
+          <button className={"filter-chip"+(levelFilter==='all'?' on':'')} onClick={()=>setLevelFilter('all')}>All</button>
+          {LEVELS.map(l=>(
+            <button key={l} className={"filter-chip"+(levelFilter===l?' on':'')} onClick={()=>setLevelFilter(l)}>{l}</button>
+          ))}
+        </div>
+        <div className="lib-filter-sep"/>
+        <div className="lib-filter-group">
+          <span className="mono lib-filter-label">Theme</span>
+          <button className={"filter-chip"+(themeFilter==='all'?' on':'')} onClick={()=>setThemeFilter('all')}>All</button>
+          {THEMES.map(t=>(
+            <button key={t} className={"filter-chip"+(themeFilter===t?' on':'')} onClick={()=>setThemeFilter(t)}>{t}</button>
+          ))}
+        </div>
+      </div>
+
+      {/* Count */}
+      <div className="mono lib-count" style={{fontSize:10.5,color:'var(--ink-4)',marginBottom:16,letterSpacing:'0.08em'}}>
+        SHOWING {filtered.length} OF {LIBRARY.length} CASES
+      </div>
+
+      {/* Grid */}
+      {filtered.length === 0 ? (
+        <div className="library-empty">
+          <div className="mono" style={{color:'var(--ink-4)',fontSize:11,marginBottom:10}}>NO CASES MATCH</div>
+          <div className="serif" style={{fontSize:22,color:'var(--ink-2)'}}>Try a different filter combination.</div>
+          <button className="btn" style={{marginTop:16}} onClick={() => { setLevelFilter('all'); setThemeFilter('all'); }}>Clear filters</button>
+        </div>
+      ) : (
+        <div className="lib-grid">
+          {filtered.map(v => <LibraryCard key={v.id} video={v} onStart={onStart} />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+window.Library = Library;
+
+</script>
+<script type="text/babel" data-presets="react">
+// session.jsx — core loop with fixed VideoPlayer, captions reveal+ only, no blocking meta
+
+const STEPS = [
+  { key: 'watch',   label: 'Watch',   caption: 'Observe the scene' },
+  { key: 'guess',   label: 'Guess',   caption: 'Form a hypothesis' },
+  { key: 'reveal',  label: 'Reveal',  caption: 'Compare with truth' },
+  { key: 'shadow',  label: 'Shadow',  caption: 'Repeat simultaneously' },
+  { key: 'respond', label: 'Respond', caption: 'Answer in context' },
+];
+
+// ─── VideoPlayer ─────────────────────────────────────────────────────────────
+
+function VideoPlayer({ video, stage }) {
+  const videoRef      = React.useRef(null);
+  const containerRef  = React.useRef(null);
+  const scrubRef      = React.useRef(null);
+  const hideRef       = React.useRef(null);
+
+  const [playing,      setPlaying]      = React.useState(stage === 'watch');
+  const [currentTime,  setCurrentTime]  = React.useState(0);
+  const [duration,     setDuration]     = React.useState(video.duration || 30);
+  const [speed,        setSpeed]        = React.useState(1);
+  const [showCtrls,    setShowCtrls]    = React.useState(true);
+  const [loaded,       setLoaded]       = React.useState(false);
+  const [hasVideo,     setHasVideo]     = React.useState(Boolean(video.videoUrl));
+  const [dragging,     setDragging]     = React.useState(false);
+  const [isFullscreen, setIsFullscreen] = React.useState(false);
+
+  // Captions only from reveal onward
+  const showCaption = ['reveal','shadow','respond'].includes(stage);
+
+  React.useEffect(() => {
+    const shouldPlay = stage === 'watch';
+    setPlaying(shouldPlay);
+    const el = videoRef.current;
+    if (!el) return;
+    if (stage === 'watch') { try { el.currentTime = 0; } catch {} }
+    else if (stage === 'reveal') { try { el.currentTime = Math.min((el.duration || duration) * 0.55, 12); } catch {} }
+  }, [stage]);
+
+  React.useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    playing ? el.play().catch(() => {}) : el.pause();
+  }, [playing]);
+
+  React.useEffect(() => {
+    if (videoRef.current) videoRef.current.playbackRate = speed;
+  }, [speed]);
+
+  React.useEffect(() => {
+    const fn = () => setIsFullscreen(Boolean(document.fullscreenElement || document.webkitFullscreenElement));
+    document.addEventListener('fullscreenchange', fn);
+    document.addEventListener('webkitfullscreenchange', fn);
+    return () => { document.removeEventListener('fullscreenchange', fn); document.removeEventListener('webkitfullscreenchange', fn); };
+  }, []);
+
+  const showControlsFor = React.useCallback(() => {
+    setShowCtrls(true);
+    clearTimeout(hideRef.current);
+    hideRef.current = setTimeout(() => {
+      if (videoRef.current && !videoRef.current.paused) setShowCtrls(false);
+    }, 2800);
+  }, []);
+
+  const scrubAt = React.useCallback((clientX) => {
+    const bar = scrubRef.current;
+    if (!bar) return;
+    const rect = bar.getBoundingClientRect();
+    const t = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * duration;
+    setCurrentTime(t);
+    if (videoRef.current) videoRef.current.currentTime = t;
+  }, [duration]);
+
+  React.useEffect(() => {
+    if (!dragging) return;
+    const mv = (e) => scrubAt(e.clientX);
+    const up = () => setDragging(false);
+    window.addEventListener('mousemove', mv);
+    window.addEventListener('mouseup', up);
+    return () => { window.removeEventListener('mousemove', mv); window.removeEventListener('mouseup', up); };
+  }, [dragging, scrubAt]);
+
+  const fmt = (s) => {
+    s = Math.max(0, s || 0);
+    return `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+  };
+  const pct = duration > 0 ? (currentTime / duration) * 100 : 0;
+
+  const handleFullscreen = () => {
+    const el = containerRef.current;
+    if (!el) return;
+    const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+    if (isFs) {
+      (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+    } else {
+      (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
+    }
+  };
+
+  const stageTag =
+    stage === 'watch'   ? 'Watch — captions hidden' :
+    stage === 'guess'   ? 'What did you hear?' :
+    stage === 'reveal'  ? 'Phrase revealed' :
+    stage === 'shadow'  ? 'Shadow this phrase' :
+    stage === 'respond' ? 'Answer in French' : '';
+
+  return (
+    <div
+      ref={containerRef}
+      className={"video-player" + (isFullscreen ? ' is-fullscreen' : '')}
+      style={{background: `linear-gradient(145deg, ${video.paletteA} 0%, ${video.paletteB} 100%)`}}
+      onMouseMove={showControlsFor}
+      onMouseEnter={showControlsFor}
+      onMouseLeave={() => { if (playing) setShowCtrls(false); }}
+    >
+      {hasVideo && (
+        <video
+          ref={videoRef}
+          className={"vp-video" + (loaded ? ' loaded' : '')}
+          src={video.videoUrl}
+          poster={video.poster}
+          muted playsInline loop preload="metadata"
+          onClick={() => setPlaying(p => !p)}
+          onLoadedMetadata={() => { setLoaded(true); if (videoRef.current) setDuration(videoRef.current.duration); }}
+          onTimeUpdate={() => { if (!dragging && videoRef.current) setCurrentTime(videoRef.current.currentTime); }}
+          onError={() => setHasVideo(false)}
+        />
+      )}
+
+      {!loaded && video.poster && (
+        <img src={video.poster} alt="" style={{
+          position:'absolute',inset:0,width:'100%',height:'100%',
+          objectFit:'cover',zIndex:0,opacity:0.85,
+        }}/>
+      )}
+      {!loaded && !video.poster && <div className="vp-loading-bg"/>}
+      <div className="vp-vignette"/>
+
+      {/* Big play button */}
+      {!playing && (
+        <button className="vp-bigplay" onClick={() => setPlaying(true)} aria-label="Play">
+          <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+            <path d="M9 5l19 11L9 27V5z" fill="currentColor"/>
+          </svg>
+        </button>
+      )}
+
+      {/* Top bar */}
+      <div className={"vp-top" + (showCtrls ? '' : ' vp-hidden')}>
+        <div className="mono vp-caselabel">
+          <span className="rec-dot"/> CASE {video.caseNo} · {video.lang.toUpperCase()} · NATIVE
+        </div>
+        <div className="mono vp-stage-tag">{stageTag}</div>
+      </div>
+
+      {/* Caption — only reveal, shadow, respond */}
+      {showCaption && (
+        <div className="vp-caption">
+          <div className="vp-caption-fr serif">{video.phrase}</div>
+          <div className="vp-caption-en">{video.phraseGloss}</div>
+        </div>
+      )}
+
+      {/* Inline meta strip (replaces the separate blocking div) */}
+      <div className="vp-meta-strip">
+        <span className="mono">{(video.objects||[]).slice(0,3).join(' · ')}</span>
+        <span className="vp-meta-sep"/>
+        <span className="mono">{video.known} known · <em style={{color:'var(--accent)'}}>+{video.new} new</em></span>
+        <span className="vp-meta-sep"/>
+        <span className="mono vp-target">{video.target}</span>
+      </div>
+
+      {/* Bottom controls */}
+      <div className={"vp-controls" + (showCtrls ? '' : ' vp-hidden')}>
+        <div
+          ref={scrubRef}
+          className="vp-scrubber"
+          onMouseDown={(e) => { setDragging(true); scrubAt(e.clientX); }}
+          onClick={(e) => scrubAt(e.clientX)}
+        >
+          <div className="vp-scrub-track">
+            <div className="vp-scrub-fill" style={{width:`${pct}%`}}/>
+            <div className="vp-scrub-thumb" style={{left:`${pct}%`}}/>
+          </div>
+        </div>
+        <div className="vp-controls-row">
+          <button className="vp-btn" onClick={() => setPlaying(p => !p)}>
+            {playing ? (
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none">
+                <rect x="3" y="2" width="3.5" height="12" rx="0.5" fill="currentColor"/>
+                <rect x="9.5" y="2" width="3.5" height="12" rx="0.5" fill="currentColor"/>
+              </svg>
+            ) : (
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none">
+                <path d="M3.5 2l11 6-11 6V2z" fill="currentColor"/>
+              </svg>
+            )}
+          </button>
+          <div className="vp-time mono">{fmt(currentTime)} / {fmt(duration)}</div>
+          <div className="vp-flex-gap"/>
+          <div className="vp-speed-group">
+            {[0.5, 0.75, 1, 1.25, 1.5].map(s => (
+              <button key={s} className={"vp-speed mono"+(speed===s?' on':'')} onClick={() => setSpeed(s)}>{s}×</button>
+            ))}
+          </div>
+          <button className="vp-btn" onClick={handleFullscreen} title="Fullscreen">
+            {isFullscreen ? (
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none">
+                <path d="M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/>
+              </svg>
+            ) : (
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none">
+                <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/>
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Shadow feedback ──────────────────────────────────────────────────────────
+
+function ShadowWaveforms({ attempt }) {
+  const bars = 56;
+  const native = Array.from({length: bars}, (_, i) => {
+    const x = i / bars;
+    return 0.35 + 0.55 * Math.abs(Math.sin(x*7+0.8)) * Math.exp(-Math.pow((x-0.52)*2.2, 2));
+  });
+  const user = native.map((v, i) => Math.max(0.04, Math.min(1, v*(i<8?.3:i>48?.7:1) + (Math.sin(i*1.7)+Math.cos(i*2.3))*0.08 + attempt*0.04)));
+  const align = native.map((v, i) => 1 - Math.min(1, Math.abs(v-user[i])*2.2));
+  return (
+    <div className="shadow-wave">
+      <div className="shadow-wave-header">
+        {[{label:'NATIVE',vals:native,isNative:true},{label:`YOU · ATT ${attempt}`,vals:user,isNative:false}].map(({label,vals,isNative})=>(
+          <div key={label}>
+            <div className="shadow-wave-label mono">{label}</div>
+            <div className="shadow-wave-row">
+              {vals.map((v,i)=>(
+                <span key={i} className="wave-bar" style={{height:`${v*100}%`,background:isNative?'var(--ink-3)':align[i]>.7?'var(--accent)':align[i]>.4?'var(--amber)':'var(--clay)',opacity:isNative?.45:1}}/>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="shadow-wave-legend">
+        {[['var(--accent)','aligned'],['var(--amber)','drifting'],['var(--clay)','retry']].map(([bg,l])=>(
+          <span key={l}><span className="legend-dot" style={{background:bg}}/> {l}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ShadowPhonemes({ video, attempt }) {
+  const phonemes = video.phonetic.replace(/[\/]/g,'').split('.');
+  const hit = Math.min(phonemes.length, 1+attempt);
+  return (
+    <div className="shadow-chips">
+      <div className="shadow-chips-label mono">PHONEME TRACE · {video.phonetic}</div>
+      <div className="shadow-chips-row">
+        {phonemes.map((p,i)=>{
+          const state = i<hit?'hit':i===hit?'trying':'pending';
+          return (
+            <div key={i} className={'phoneme-chip '+state}>
+              <span className="phoneme-chip-symbol serif">{p}</span>
+              <span className="phoneme-chip-meter"><span style={{width:i<hit?'100%':i===hit?'58%':'0%'}}/></span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="shadow-chips-caption">Chips light as you hit each sound within 80ms of the native speaker.</div>
+    </div>
+  );
+}
+
+function ShadowPitch({ attempt }) {
+  const pts = 48, W = 560, H = 140;
+  const native = Array.from({length:pts},(_,i)=>{const x=i/(pts-1);return .5+.25*Math.sin(x*Math.PI*1.4)-.12*Math.cos(x*Math.PI*3);});
+  const user = native.map((v,i)=>{const x=i/(pts-1);return v+Math.sin(x*Math.PI*2+.15-attempt*.04)*(.06-attempt*.015)+Math.sin(i*1.3)*.02;});
+  const toPath = arr=>arr.map((y,i)=>`${i===0?'M':'L'}${((i/(pts-1))*W).toFixed(1)},${(H-y*H).toFixed(1)}`).join(' ');
+  return (
+    <div className="shadow-pitch">
+      <div className="shadow-pitch-label mono">INTONATION CONTOUR · ATTEMPT {attempt}</div>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="140" preserveAspectRatio="none">
+        {[.25,.5,.75].map(y=><line key={y} x1="0" x2={W} y1={H*y} y2={H*y} stroke="var(--line)" strokeDasharray="2 4" strokeWidth="1"/>)}
+        <path d={toPath(native)} stroke="var(--ink-3)" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d={toPath(user)} stroke="var(--accent)" strokeWidth="2.25" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+      </svg>
+      <div className="shadow-pitch-legend">
+        <span><span className="legend-line" style={{background:'var(--ink-3)'}}/> Native</span>
+        <span><span className="legend-line" style={{background:'var(--accent)'}}/> You</span>
+      </div>
+    </div>
+  );
+}
+
+// ─── Stage panels ─────────────────────────────────────────────────────────────
+
+function StageWatch({ onEnded }) {
+  return (
+    <div className="stage-panel">
+      <div className="stage-lede serif">Watch closely.<br/><em>What do you think they're saying?</em></div>
+      <div className="stage-hint">No captions yet. Use their expression, gestures, and the setting as clues.</div>
+      <button className="btn btn-primary btn-lg" onClick={onEnded}><Icon.Check/> I've watched it</button>
+    </div>
+  );
+}
+
+function StageGuess({ guess, setGuess, onSubmit }) {
+  const [listening, setListening] = React.useState(false);
+  return (
+    <div className="stage-panel">
+      <div className="stage-lede serif">What phrase did you hear?<br/><em>Write what you caught — any part counts.</em></div>
+      <div className="guess-inputs">
+        <div className={"guess-input"+(listening?' listening':'')}>
+          <input autoFocus placeholder="write the phrase you heard…" value={guess}
+            onChange={e=>setGuess(e.target.value)} onKeyDown={e=>e.key==='Enter'&&onSubmit()}/>
+          <div className="guess-or">or</div>
+          <button className={"guess-mic"+(listening?' on':'')} onClick={()=>setListening(l=>!l)}>
+            {listening?<Icon.MicFilled/>:<Icon.Mic/>}
+            <span>{listening?'Listening…':'Say it'}</span>
+          </button>
+        </div>
+        <button className="btn btn-primary btn-lg" onClick={onSubmit} disabled={!guess.trim()}>
+          Submit guess <Icon.Arrow/>
+        </button>
+      </div>
+      <div className="stage-hint">Even a partial phrase or a few words you recognised is a win — don't hold back.</div>
+    </div>
+  );
+}
+
+function scorePhrase(guess, phrase, hints) {
+  const norm = s => s.toLowerCase()
+    .replace(/[àáâãä]/g,'a').replace(/[éèêë]/g,'e').replace(/[îï]/g,'i')
+    .replace(/[ôö]/g,'o').replace(/[ùúûü]/g,'u').replace(/ç/g,'c').replace(/ñ/g,'n')
+    .replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+  const g = norm(guess);
+  const p = norm(phrase);
+  if (!g) return 0;
+  if (g === p) return 100;
+  const gSet = new Set(g.split(' ').filter(w => w.length > 1));
+  const pWords = p.split(' ').filter(w => w.length > 1);
+  let matched = 0;
+  for (const pw of pWords) {
+    if (gSet.has(pw)) { matched += 1; continue; }
+    for (const gw of gSet) {
+      const minLen = Math.min(pw.length, gw.length, 4);
+      if (minLen >= 3 && (pw.startsWith(gw.slice(0, minLen)) || gw.startsWith(pw.slice(0, minLen)))) {
+        matched += 0.6; break;
+      }
+    }
+  }
+  const wordScore = Math.round((matched / Math.max(pWords.length, 1)) * 100);
+  const hintFloor = hints.reduce((best, h) => {
+    const hn = norm(h);
+    return (g.includes(hn) || hn.includes(g)) ? Math.max(best, 30) : best;
+  }, 0);
+  return Math.min(100, Math.max(wordScore, hintFloor));
+}
+
+function StageReveal({ video, guess, onNext }) {
+  const matchPct = guess.trim() ? scorePhrase(guess, video.phrase, video.answerHints) : 0;
+  const matchLabel =
+    matchPct >= 90 ? 'Exact match' :
+    matchPct >= 65 ? 'Very close' :
+    matchPct >= 40 ? 'Partially right' :
+    matchPct >= 15 ? 'A few words — filed' :
+    'No match — filed as seen';
+  const matchColor =
+    matchPct >= 65 ? 'var(--accent)' :
+    matchPct >= 40 ? 'var(--amber)' :
+    'var(--clay)';
+
+  return (
+    <div className="stage-panel">
+      <div className="reveal-match-block">
+        <div className="reveal-match-header">
+          <span className="reveal-match-label" style={{color: matchColor}}>{matchLabel}</span>
+          <span className="reveal-match-pct serif" style={{color: matchColor}}>{matchPct}<span style={{fontSize:'60%',fontFamily:'var(--sans)'}}>%</span></span>
+        </div>
+        <div className="reveal-match-bar">
+          <div className="reveal-match-fill" style={{width:`${matchPct}%`, background: matchColor}}/>
+        </div>
+      </div>
+
+      <div className="reveal-layout">
+        <div className="reveal-yours">
+          <div className="reveal-mini-label mono">YOUR GUESS</div>
+          <div className="reveal-yours-value serif">"{guess||'—'}"</div>
+        </div>
+        <div className="reveal-arrow">
+          <svg viewBox="0 0 24 12" width="36" height="18" fill="none">
+            <path d="M0 6h22M16 1l6 5-6 5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </div>
+        <div className="reveal-truth">
+          <div className="reveal-mini-label mono">THE PHRASE</div>
+          <div className="reveal-word serif" style={{fontSize:'clamp(14px,1.6vw,18px)',lineHeight:1.35}}>{video.phrase}</div>
+          <div className="reveal-gloss" style={{marginTop:4}}>— {video.phraseGloss}</div>
+        </div>
+      </div>
+      <div className="reveal-phrase" style={{marginTop:12}}>
+        <div className="reveal-mini-label mono">KEY WORD · <span style={{fontFamily:'var(--serif)',fontStyle:'italic',fontSize:13}}>{video.target}</span> · {video.phonetic}</div>
+        <div style={{color:'var(--ink-2)',fontSize:13,marginTop:4}}>— {video.gloss}</div>
+      </div>
+      <button className="btn btn-accent btn-lg" onClick={onNext}>Now let's shadow it <Icon.Arrow/></button>
+    </div>
+  );
+}
+
+function StageShadow({ video, mode, attempt, setAttempt, onNext }) {
+  const [recording, setRecording] = React.useState(false);
+  const [hasAttempt, setHasAttempt] = React.useState(attempt > 0);
+  const startShadow = () => {
+    setRecording(true);
+    setTimeout(() => { setRecording(false); setAttempt(a=>a+1); setHasAttempt(true); }, 1800);
+  };
+  return (
+    <div className="stage-panel">
+      <div className="shadow-phrase">
+        <div className="reveal-mini-label mono">SHADOW THIS — START WHEN SHE DOES</div>
+        <div className="shadow-phrase-text serif">{video.phrase}</div>
+        <div className="shadow-phrase-phonetic mono">{video.phonetic}</div>
+      </div>
+      <div className="shadow-controls">
+        <button className="btn btn-ghost"><Icon.Play/> Hear native</button>
+        <button className={"shadow-record"+(recording?' recording':'')} onClick={startShadow}>
+          <span className="shadow-record-core">{recording?<Icon.MicFilled size={18}/>:<Icon.Mic size={18}/>}</span>
+          <span className="shadow-record-label">{recording?'Listening…':hasAttempt?`Try again · attempt ${attempt+1}`:'Speak with them'}</span>
+          {recording && <span className="shadow-record-ring"/>}
+        </button>
+      </div>
+      {hasAttempt && (
+        mode==='phoneme'?<ShadowPhonemes video={video} attempt={attempt}/>:
+        mode==='pitch'  ?<ShadowPitch attempt={attempt}/>:
+                         <ShadowWaveforms attempt={attempt}/>
+      )}
+      {hasAttempt && (
+        <div className="shadow-feedback">
+          <div className="shadow-feedback-text serif">
+            {attempt===1 && <>Good rhythm — soften the liaison between syllables.</>}
+            {attempt===2 && <>Much closer. Let the final note drop naturally.</>}
+            {attempt>=3  && <>That's native-adjacent. The pathway is carved.</>}
+          </div>
+          <button className="btn btn-primary btn-lg" onClick={onNext}>I'm happy with this <Icon.Arrow/></button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StageRespond({ video, onFinish }) {
+  const [answer, setAnswer] = React.useState('');
+  const [submitted, setSubmitted] = React.useState(false);
+  return (
+    <div className="stage-panel">
+      <div className="respond-question">
+        <div className="reveal-mini-label mono">CONTEXTUAL QUESTION · IN {video.lang.toUpperCase()}</div>
+        <div className="respond-question-text serif">{video.question}</div>
+      </div>
+      {!submitted ? (
+        <>
+          <div className="guess-inputs">
+            <div className="guess-input">
+              <input autoFocus placeholder="answer aloud or type…" value={answer}
+                onChange={e=>setAnswer(e.target.value)} onKeyDown={e=>e.key==='Enter'&&setSubmitted(true)}/>
+              <div className="guess-or">or</div>
+              <button className="guess-mic"><Icon.Mic/> <span>Speak</span></button>
+            </div>
+            <button className="btn btn-primary btn-lg" onClick={()=>setSubmitted(true)} disabled={!answer.trim()}>Submit <Icon.Arrow/></button>
+          </div>
+          <div className="stage-hint">Use the word you just discovered. Short answers welcome.</div>
+        </>
+      ) : (
+        <div className="respond-result">
+          <div className="respond-result-badge mono"><Icon.Check/> Nailed it</div>
+          <div className="respond-result-quote serif">"{answer}"</div>
+          <div className="respond-result-sub">Content match: <strong>100%</strong> · Pronunciation confidence: <strong>0.84</strong></div>
+          <button className="btn btn-accent btn-lg" onClick={onFinish}>Close this case <Icon.Arrow/></button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Session ──────────────────────────────────────────────────────────────────
+
+function Session({ video, shadowMode, onFinish, onExit }) {
+  const [stageIdx, setStageIdx] = React.useState(0);
+  const [guess,    setGuess]    = React.useState('');
+  const [attempt,  setAttempt]  = React.useState(0);
+  const stage = STEPS[stageIdx];
+  const next  = () => setStageIdx(i=>Math.min(STEPS.length-1,i+1));
+
+  return (
+    <div className="main session-main">
+      <div className="session-header">
+        <button className="btn btn-ghost" onClick={onExit}>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
+            <path d="M10 3L5 8l5 5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+          Leave case
+        </button>
+        <div className="session-breadcrumb">
+          <span className="mono">CASE {video.caseNo}</span>
+          <span className="crumb-sep">·</span>
+          <span className="serif">{video.title}</span>
+          <span className="crumb-sep">·</span>
+          <span className="tag tag-level">{video.level}</span>
+        </div>
+        <div className="session-step-counter mono">{String(stageIdx+1).padStart(2,'0')} / {String(STEPS.length).padStart(2,'0')}</div>
+      </div>
+
+      <div className="step-rail">
+        {STEPS.map((s,i)=>(
+          <div key={s.key} className={"step-rail-item"+(i<stageIdx?' done':'')+(i===stageIdx?' active':'')}>
+            <div className="step-rail-num mono">{String(i+1).padStart(2,'0')}</div>
+            <div className="step-rail-label">{s.label}</div>
+            <div className="step-rail-caption">{s.caption}</div>
+            {i<STEPS.length-1 && <div className="step-rail-line"/>}
+          </div>
+        ))}
+      </div>
+
+      <div className="session-layout">
+        {/* Left — video (meta is now inside player) */}
+        <div className="session-scene-wrap">
+          <VideoPlayer video={video} stage={stage.key}/>
+        </div>
+        {/* Right — stage panel */}
+        <div className="session-stage">
+          {stage.key==='watch'   && <StageWatch onEnded={next}/>}
+          {stage.key==='guess'   && <StageGuess guess={guess} setGuess={setGuess} onSubmit={next}/>}
+          {stage.key==='reveal'  && <StageReveal video={video} guess={guess} onNext={next}/>}
+          {stage.key==='shadow'  && <StageShadow video={video} mode={shadowMode} attempt={attempt} setAttempt={setAttempt} onNext={next}/>}
+          {stage.key==='respond' && <StageRespond video={video} onFinish={onFinish}/>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+window.Session = Session;
+
+</script>
+<script type="text/babel" data-presets="react">
+// summary.jsx — session summary + vocabulary log with level badges
+
+function SessionSummary({ video, nextVideo, onNext, onHome, onLibrary }) {
+  return (
+    <div className="main">
+      <div className="page-header">
+        <div>
+          <div className="page-eyebrow">Case {video.caseNo} closed · 4m 12s</div>
+          <h1 className="page-title">Verdict: <em>discovered</em></h1>
+          <p className="page-sub">You added one word to your pathway, held your pitch near the native curve, and answered in-language. That's a complete case.</p>
+        </div>
+        <div className="header-stats">
+          <div className="stat"><div className="stat-value serif">1</div><div className="stat-label">new word</div></div>
+          <div className="stat"><div className="stat-value serif">3</div><div className="stat-label">attempts</div></div>
+          <div className="stat"><div className="stat-value serif">0.84</div><div className="stat-label">pronunciation</div></div>
+        </div>
+      </div>
+
+      <div className="summary-grid">
+        <section className="summary-card">
+          <div className="section-eyebrow mono"><span className="dot"/> Discovered</div>
+          <div className="summary-discovered">
+            <div className="summary-discovered-word serif">{video.target}</div>
+            <div className="summary-discovered-meta">
+              <span className="mono">{video.phonetic}</span>
+              <span className="sep">·</span>
+              <span>— {video.gloss}</span>
+            </div>
+            <div className="summary-discovered-context">
+              First encountered in <em>{video.title}</em>. You'll see it again in 2 days (spaced).
+            </div>
+          </div>
+        </section>
+
+        <section className="summary-card">
+          <div className="section-eyebrow mono"><span className="dot"/> Pronunciation arc</div>
+          <div className="summary-pron">
+            <div className="pron-bars">
+              {[0.42,0.61,0.84].map((v,i)=>(
+                <div key={i} className="pron-bar-wrap">
+                  <div className="pron-bar" style={{height:`${v*100}%`}}/>
+                  <div className="pron-bar-label mono">ATT {i+1}</div>
+                  <div className="pron-bar-val">{v.toFixed(2)}</div>
+                </div>
+              ))}
+            </div>
+            <div className="pron-delta"><span className="serif"><em>+0.42</em></span> confidence across three attempts.</div>
+          </div>
+        </section>
+
+        <section className="summary-card summary-card-wide">
+          <div className="section-eyebrow mono"><span className="dot"/> Case timeline</div>
+          <div className="summary-timeline">
+            {[
+              ['00:00','Watched scene — no translation, no captions'],
+              ['00:38',`Guessed — contextual clues led you here`],
+              ['01:04',`Revealed — <em>${video.target}</em>`],
+              ['01:22','Shadowed 3× · pitch aligned on attempt 3'],
+              ['03:48','Answered in-language · correct'],
+            ].map(([time,label])=>(
+              <div key={time} className="timeline-row">
+                <div className="timeline-time mono">{time}</div>
+                <div className="timeline-dot"/>
+                <div className="timeline-label" dangerouslySetInnerHTML={{__html:label}}/>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <div className="summary-cta">
+        {nextVideo && onNext && (
+          <div style={{width:'100%',marginBottom:16}}>
+            <div className="reveal-mini-label mono" style={{marginBottom:10}}>NEXT IN SEQUENCE</div>
+            <button
+              onClick={onNext}
+              style={{
+                display:'grid',gridTemplateColumns:'80px 1fr',gap:0,
+                width:'100%',textAlign:'left',border:'1px solid var(--line)',
+                borderRadius:'var(--r-md)',overflow:'hidden',background:'var(--paper)',
+                cursor:'pointer',transition:'box-shadow 150ms ease',
+              }}
+              onMouseEnter={e=>e.currentTarget.style.boxShadow='var(--shadow-md)'}
+              onMouseLeave={e=>e.currentTarget.style.boxShadow='none'}
+            >
+              <div style={{
+                background:`linear-gradient(135deg, ${nextVideo.paletteA} 0%, ${nextVideo.paletteB} 100%)`,
+                position:'relative',overflow:'hidden',
+              }}>
+                {nextVideo.poster && <img src={nextVideo.poster} alt="" style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'}} onError={e=>e.target.style.display='none'}/>}
+              </div>
+              <div style={{padding:'12px 16px',display:'flex',flexDirection:'column',gap:4}}>
+                <div style={{display:'flex',gap:6,alignItems:'center'}}>
+                  <span className="tag tag-level">{nextVideo.level}</span>
+                  <span className="mono" style={{fontSize:10,color:'var(--ink-4)',letterSpacing:'0.08em'}}>CASE {nextVideo.caseNo}</span>
+                </div>
+                <div className="serif" style={{fontSize:16,lineHeight:1.2}}>{nextVideo.title}</div>
+                <div className="mono" style={{fontSize:11,color:'var(--ink-3)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>"{nextVideo.phrase}"</div>
+                <div style={{color:'var(--accent)',fontSize:13,fontWeight:500,marginTop:2,display:'flex',alignItems:'center',gap:6}}>
+                  Start next case <Icon.Arrow/>
+                </div>
+              </div>
+            </button>
+          </div>
+        )}
+        <div style={{display:'flex',gap:10,width:'100%'}}>
+          <button className="btn btn-lg" style={{flex:1}} onClick={onLibrary}><Icon.Book/> Browse library</button>
+          <button className="btn btn-lg" style={{flex:1}} onClick={onHome}>Back to Today <Icon.Arrow/></button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Vocabulary log with level badges ─────────────────────────────────────────
+
+const LEVEL_COLORS = {
+  'A1': { bg: 'oklch(0.92 0.05 155)', fg: 'oklch(0.42 0.08 155)' },
+  'A2': { bg: 'oklch(0.92 0.06 140)', fg: 'oklch(0.40 0.08 140)' },
+  'B1': { bg: 'oklch(0.94 0.06 80)',  fg: 'oklch(0.48 0.09 80)'  },
+  'B2': { bg: 'oklch(0.94 0.07 65)',  fg: 'oklch(0.50 0.10 65)'  },
+  'C1': { bg: 'oklch(0.93 0.06 40)',  fg: 'oklch(0.50 0.09 40)'  },
+  'C2': { bg: 'oklch(0.93 0.07 300)', fg: 'oklch(0.44 0.09 300)' },
+};
+
+function LevelBadge({ level }) {
+  const c = LEVEL_COLORS[level] || LEVEL_COLORS['A1'];
+  return (
+    <span style={{
+      display:'inline-flex', alignItems:'center',
+      fontFamily:'var(--mono)', fontSize:10, letterSpacing:'0.06em',
+      padding:'2px 6px', borderRadius:999,
+      background: c.bg, color: c.fg, fontWeight:500,
+    }}>{level}</span>
+  );
+}
+
+function VocabLog({ onStart }) {
+  const [filter, setFilter] = React.useState('all');
+  const [levelFilter, setLevelFilter] = React.useState('all');
+  const LEVELS = ['A1','A2','B1','B2','C1','C2'];
+  const themes = ['all', ...Array.from(new Set(DISCOVERED.map(d => d.theme)))];
+
+  const shown = DISCOVERED.filter(d =>
+    (filter === 'all' || d.theme === filter) &&
+    (levelFilter === 'all' || d.level === levelFilter)
+  );
+
+  const avgConf = (DISCOVERED.reduce((a,d)=>a+d.confidence,0)/DISCOVERED.length);
+  const mature  = DISCOVERED.filter(d=>d.confidence>0.8).length;
+
+  return (
+    <div className="main">
+      <div className="page-header">
+        <div>
+          <div className="page-eyebrow">Vocabulary · discovered through inference</div>
+          <h1 className="page-title">{DISCOVERED.length} words<br/><em>your brain mapped itself.</em></h1>
+          <p className="page-sub">Every word here was inferred from context before a translation was shown.</p>
+        </div>
+        <div className="header-stats">
+          <div className="stat"><div className="stat-value serif">{DISCOVERED.length}</div><div className="stat-label">discovered</div></div>
+          <div className="stat"><div className="stat-value serif">{mature}</div><div className="stat-label">mature</div></div>
+          <div className="stat"><div className="stat-value serif">{avgConf.toFixed(2)}</div><div className="stat-label">avg conf.</div></div>
+        </div>
+      </div>
+
+      {/* Level filter */}
+      <div className="filter-row" style={{marginBottom:8, flexWrap:'wrap'}}>
+        <button className={"filter-chip"+(levelFilter==='all'?' on':'')} onClick={()=>setLevelFilter('all')}>All levels</button>
+        {LEVELS.map(l=>(
+          <button key={l} className={"filter-chip"+(levelFilter===l?' on':'')} onClick={()=>setLevelFilter(l)}>
+            <span style={{display:'inline-flex',alignItems:'center',gap:5}}>
+              <LevelBadge level={l}/> {l}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* Theme filter */}
+      <div className="filter-row" style={{marginBottom:20, flexWrap:'wrap'}}>
+        {themes.map(t=>(
+          <button key={t} className={"filter-chip"+(filter===t?' on':'')} onClick={()=>setFilter(t)}>
+            {t==='all'?'All themes':t}
+          </button>
+        ))}
+      </div>
+
+      <div className="vocab-table">
+        <div className="vocab-row vocab-head mono">
+          <div>Word</div>
+          <div>Level</div>
+          <div>Phonetic</div>
+          <div>Gloss</div>
+          <div>Theme</div>
+          <div>Reps</div>
+          <div style={{textAlign:'right'}}>Confidence</div>
+        </div>
+        {shown.map((d,i)=>(
+          <div key={i} className="vocab-row">
+            <div className="vocab-word serif">{d.word}</div>
+            <div><LevelBadge level={d.level}/></div>
+            <div className="mono vocab-dim">{d.phonetic}</div>
+            <div className="vocab-dim">— {d.gloss}</div>
+            <div><span className="tag">{d.theme}</span></div>
+            <div className="mono">{d.reps}×</div>
+            <div className="vocab-conf">
+              <div className="vocab-conf-bar">
+                <div style={{
+                  width:`${d.confidence*100}%`,
+                  background:d.confidence>.8?'var(--accent)':d.confidence>.6?'var(--amber)':'var(--clay)'
+                }}/>
+              </div>
+              <span className="mono">{d.confidence.toFixed(2)}</span>
+            </div>
+          </div>
+        ))}
+        {shown.length === 0 && (
+          <div style={{padding:'32px',textAlign:'center',color:'var(--ink-3)'}}>
+            No words match this filter. <button className="btn btn-ghost" onClick={()=>{setFilter('all');setLevelFilter('all');}}>Clear</button>
+          </div>
+        )}
+      </div>
+
+      <div className="vocab-footer">
+        <div className="vocab-footer-text">
+          Next review in <em>2h 14m</em> — <em>stratégie</em> and <em>dégradée</em> surface again in fresh context.
+        </div>
+        <button className="btn btn-accent btn-lg" onClick={onStart}>Start a fresh case <Icon.Arrow/></button>
+      </div>
+    </div>
+  );
+}
+
+window.SessionSummary = SessionSummary;
+window.VocabLog = VocabLog;
+
+</script>
+<script type="text/babel" data-presets="react">
+// app.jsx — root App component
+
+const ACCENT_MAP = {
+  sage:  ['oklch(0.62 0.08 155)','oklch(0.92 0.04 155)'],
+  clay:  ['oklch(0.62 0.09 40)', 'oklch(0.93 0.05 40)'],
+  amber: ['oklch(0.70 0.10 70)', 'oklch(0.94 0.05 70)'],
+  ink:   ['oklch(0.32 0.01 80)', 'oklch(0.92 0.01 80)'],
+  rose:  ['oklch(0.64 0.11 10)', 'oklch(0.94 0.04 10)'],
+  ocean: ['oklch(0.54 0.09 230)','oklch(0.93 0.03 230)'],
+  plum:  ['oklch(0.48 0.10 320)','oklch(0.93 0.04 320)'],
+  moss:  ['oklch(0.50 0.07 130)','oklch(0.92 0.04 130)'],
+  sand:  ['oklch(0.60 0.06 85)', 'oklch(0.93 0.04 85)'],
+};
+
+function App() {
+  const T = window.__TWEAKS__;
+  const [screen, setScreen] = React.useState(() => {
+    try {
+      const saved = localStorage.getItem('fi:screen');
+      // remap legacy screen names
+      if (!saved || saved === 'home') return 'today';
+      return saved;
+    } catch { return 'today'; }
+  });
+  const [activeVideo, setActiveVideo] = React.useState(() => {
+    try { const id = localStorage.getItem('fi:video'); return LIBRARY.find(v => v.id === id) || LIBRARY[0]; } catch { return LIBRARY[0]; }
+  });
+  const [accent,     setAccent]     = React.useState(T.accent || 'moss');
+  const [shadowMode, setShadowMode] = React.useState(T.shadowMode || 'pitch');
+  const [tweaksOn,   setTweaksOn]   = React.useState(false);
+  const [sidebarOpen,setSidebarOpen]= React.useState(() => {
+    try { return localStorage.getItem('fi:sidebar') !== 'closed'; } catch { return true; }
+  });
+
+  React.useEffect(() => {
+    const root = document.documentElement;
+    const pair = ACCENT_MAP[accent] || ACCENT_MAP.moss;
+    root.style.setProperty('--accent', pair[0]);
+    root.style.setProperty('--accent-soft', pair[1]);
+  }, [accent]);
+
+  React.useEffect(() => { try { localStorage.setItem('fi:screen', screen); } catch {} }, [screen]);
+  React.useEffect(() => { try { localStorage.setItem('fi:video', activeVideo.id); } catch {} }, [activeVideo]);
+  React.useEffect(() => { try { localStorage.setItem('fi:sidebar', sidebarOpen ? 'open' : 'closed'); } catch {} }, [sidebarOpen]);
+
+  React.useEffect(() => {
+    const onMsg = (e) => {
+      if (!e.data) return;
+      if (e.data.type === '__activate_edit_mode')  setTweaksOn(true);
+      if (e.data.type === '__deactivate_edit_mode') setTweaksOn(false);
+    };
+    window.addEventListener('message', onMsg);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+  const setKeys = (edits) => window.parent.postMessage({ type: '__edit_mode_set_keys', edits }, '*');
+
+  const startCase  = (video) => { setActiveVideo(video); setScreen('session'); };
+  const finishCase = () => setScreen('summary');
+
+  return (
+    <div className={"app" + (sidebarOpen ? '' : ' sidebar-collapsed')}>
+      <Sidebar
+        screen={screen} setScreen={setScreen}
+        discoveredCount={DISCOVERED.length}
+        open={sidebarOpen} onToggle={() => setSidebarOpen(o => !o)}
+      />
+      <div style={{minWidth:0, overflowY:'auto', overflowX:'hidden'}}>
+        {screen === 'today'   && <Today onStart={startCase} onGoLibrary={() => setScreen('library')} />}
+        {screen === 'library' && <Library onStart={startCase} />}
+        {screen === 'session' && <Session video={activeVideo} shadowMode={shadowMode} onFinish={finishCase} onExit={() => setScreen('today')} />}
+        {screen === 'summary' && (() => {
+          const nextVideo = LIBRARY[(LIBRARY.indexOf(activeVideo)+1) % LIBRARY.length];
+          const hasNext = nextVideo !== activeVideo;
+          return <SessionSummary
+            video={activeVideo}
+            nextVideo={hasNext ? nextVideo : null}
+            onNext={hasNext ? () => startCase(nextVideo) : null}
+            onHome={() => setScreen('today')}
+            onLibrary={() => setScreen('library')}
+          />;
+        })()}
+        {screen === 'vocab'   && <VocabLog onStart={() => startCase(LIBRARY[0])} />}
+      </div>
+
+      <div className={"tweaks-panel" + (tweaksOn ? ' on' : '')}>
+        <div className="tweaks-title">
+          <span>Tweaks</span>
+          <button className="btn btn-ghost" style={{padding:'2px 6px',fontSize:11}} onClick={() => setTweaksOn(false)}>close</button>
+        </div>
+        <div className="tweak-row">
+          <div className="tweak-label">Shadow feedback <em>{shadowMode}</em></div>
+          <div className="tweak-segment">
+            {['waveform','phoneme','pitch'].map(m => (
+              <button key={m} className={shadowMode === m ? 'on' : ''} onClick={() => { setShadowMode(m); setKeys({shadowMode: m}); }}>{m}</button>
+            ))}
+          </div>
+        </div>
+        <div className="tweak-row">
+          <div className="tweak-label">Accent <em>{accent}</em></div>
+          <div className="tweak-swatches">
+            {Object.entries(ACCENT_MAP).map(([c, [bg]]) => (
+              <button key={c} className={'tweak-swatch ' + (accent === c ? 'on' : '')}
+                onClick={() => { setAccent(c); setKeys({accent: c}); }} title={c}
+                style={{background: bg}}/>
+            ))}
+          </div>
+        </div>
+        <div className="tweak-row">
+          <div className="tweak-label">Jump to screen</div>
+          <div className="tweak-segment">
+            {[['today','today'],['library','library'],['session','loop'],['summary','summary'],['vocab','vocab']].map(([k,l]) => (
+              <button key={k} className={screen === k ? 'on' : ''} onClick={() => setScreen(k)}>{l}</button>
+            ))}
+          </div>
+        </div>
+        <div style={{marginTop:10,fontSize:11,color:'var(--ink-4)',lineHeight:1.5}}>Toggle <b>Tweaks</b> in toolbar to hide.</div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+
+</script>
+</body>
+</html>
